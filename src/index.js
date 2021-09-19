@@ -1,0 +1,27 @@
+const express = require('express')
+const cors = require('cors')
+const morgan = require('morgan')
+const helmet = require('helmet')
+
+const env = require('./config/env')
+env.config()
+
+const routes = require('./config/routes')
+const database = require('./config/database')
+const prettyErrors = require('./config/prettyErrors')
+const server = require('./config/server')
+const errorsMiddleware = require('./middlewares/error.mw')
+
+const app = express()
+
+app.use(cors())
+app.use(express.json())
+app.use(morgan('dev'))
+app.use(express.urlencoded({ extended: false }))
+app.use(helmet({ contentSecurityPolicy: false }))
+app.use('/', routes)
+app.use(errorsMiddleware)
+
+database.connect()
+prettyErrors.start()
+server.listen(app)

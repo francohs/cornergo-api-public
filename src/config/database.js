@@ -1,5 +1,5 @@
 const mongoose = require('mongoose')
-const chalk = require('chlak')
+const chalk = require('chalk')
 
 const { DB_USER, DB_PASS, DB_NAME, DB_HOST_NAME } = process.env
 

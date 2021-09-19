@@ -1,0 +1,87 @@
+const mapBaseController = service => {
+  return {
+    getQueryDocs: async (req, res, next) => {
+      try {
+        const { query, select, sort, pagination } = req.body
+
+        const { docs, count } = await service.getQueryDocs(
+          query,
+          select,
+          sort,
+          pagination
+        )
+
+        res.status(200).send({ docs, count })
+      } catch (error) {
+        next(error)
+      }
+    },
+
+    getDocs: async (req, res, next) => {
+      try {
+        const docs = await service.getDocs()
+
+        res.status(200).send({ docs })
+      } catch (error) {
+        next(error)
+      }
+    },
+
+    getDoc: async (req, res, next) => {
+      try {
+        const id = req.params.id
+        const doc = await service.getDoc(id)
+
+        if (!doc) {
+          return next(new Error('NotFoundException'))
+        }
+
+        res.status(200).send({ doc })
+      } catch (error) {
+        next(error)
+      }
+    },
+
+    createDoc: async (req, res, next) => {
+      try {
+        const doc = req.body.doc
+        console.log(doc)
+
+        const newdoc = await service.createDoc(doc)
+
+        res.status(201).send({ doc: newdoc })
+      } catch (error) {
+        next(error)
+      }
+    },
+
+    updateDoc: async (req, res, next) => {
+      try {
+        const id = req.params.id
+        const doc = req.body.doc
+
+        const docUpdated = await service.updateDoc(id, doc)
+
+        res.status(200).send({ doc: docUpdated })
+      } catch (error) {
+        next(error)
+      }
+    },
+
+    deleteDoc: async (req, res, next) => {
+      try {
+        const { id } = req.params
+
+        await service.deleteDoc(id)
+
+        res.status(200).send()
+      } catch (error) {
+        next(error)
+      }
+    }
+  }
+}
+
+module.exports = {
+  mapBaseController
+}

@@ -6,9 +6,9 @@ const helmet = require('helmet')
 const env = require('./config/env')
 env.config()
 
-const routes = require('./config/routes')
+const routes = require('./config/autoroutes')
 const database = require('./config/database')
-const prettyErrors = require('./config/prettyErrors')
+const prettyErrors = require('./config/prettyerrors')
 const server = require('./config/server')
 const errorsMiddleware = require('./middlewares/error.mw')
 

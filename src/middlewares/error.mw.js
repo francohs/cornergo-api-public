@@ -1,0 +1,14 @@
+const chalk = require('chalk')
+
+const errorsMiddleware = (error, req, res, next) => {
+  const status = error.status || 500
+
+  if (error.name === 'Error') {
+    console.log(error.stack)
+  }
+
+  console.log(`[%s] ${error.message}`, chalk.red(error.name))
+  res.status(status).send({ error: error.name })
+}
+
+module.exports = errorsMiddleware

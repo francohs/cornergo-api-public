@@ -35,7 +35,8 @@ const mapBaseService = collection => {
         const count = await collection.countDocuments($query)
 
         let modelQuery = collection.find($query)
-        console.log({ $query })
+        console.log('$query: ', $query)
+        console.log('$or: ', $query.$or)
 
         if (select) {
           modelQuery = modelQuery.select(select.join(' '))

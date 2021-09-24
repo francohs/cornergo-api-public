@@ -8,7 +8,7 @@ const errorsMiddleware = (error, req, res, next) => {
   }
 
   console.log(`[%s] ${error.message}`, chalk.red(error.name))
-  res.status(status).send({ error: error.name })
+  res.status(status).send({ error: error.message })
 }
 
 module.exports = errorsMiddleware

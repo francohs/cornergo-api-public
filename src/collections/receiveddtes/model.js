@@ -10,8 +10,8 @@ const schema = new Schema(
     dteTypeName: String,
 
     emissionDate: Date,
-    receptionDate: Date,
     expirationDate: Date,
+    receptionDate: Date,
 
     provider: ProviderResume,
 

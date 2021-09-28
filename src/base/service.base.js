@@ -15,7 +15,7 @@ const mapBaseService = collection => {
             })
           }
 
-          if (date) {
+          if (date.value) {
             const startDate = moment.utc(date.value).startOf('day').toDate()
             const endDate = moment.utc(date.value).endOf('day').toDate()
             $query[date.field] = { $gte: startDate, $lt: endDate }

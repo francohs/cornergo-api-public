@@ -10,7 +10,7 @@ const routes = require('./config/autoroutes')
 const database = require('./config/database')
 const prettyErrors = require('./config/prettyerrors')
 const server = require('./config/server')
-const errorsMiddleware = require('./middlewares/error.mw')
+const errorsMiddleware = require('./middlewares/error')
 
 const app = express()
 

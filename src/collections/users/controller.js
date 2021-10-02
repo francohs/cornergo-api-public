@@ -1,5 +1,5 @@
 const service = require('./service')
-const { mapBaseController } = require('../../base/controller.base')
+const { mapBaseController } = require('../../base/controller')
 
 const updatePassword = async (req, res, next) => {
   try {

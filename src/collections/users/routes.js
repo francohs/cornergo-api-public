@@ -1,5 +1,5 @@
 const Controller = require('./controller')
-const AuthMiddleware = require('../../middlewares/authentication.mw')
+const AuthMiddleware = require('../../middlewares/authentication')
 const routes = require('express').Router()
 
 routes.use(AuthMiddleware)

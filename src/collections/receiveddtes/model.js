@@ -1,33 +1,8 @@
 const mongoose = require('mongoose')
 const Schema = mongoose.Schema
+const { ObjectId } = Schema.Types
 
 const modelName = 'receiveddtes'
-
-const schema = new Schema(
-  {
-    number: String,
-    dteType: String,
-    dteTypeName: String,
-
-    emissionDate: Date,
-    expirationDate: Date,
-    receptionDate: Date,
-
-    provider: ProviderResume,
-
-    details: [Detail],
-
-    taxes: [Tax],
-    netAmount: Number,
-    exemptAmount: Number,
-    ivaAmount: Number,
-    totalAmount: Number,
-    paymentMethod: String,
-
-    bsale: Bsale
-  },
-  { timestamps: true }
-)
 
 const ProviderResume = new Schema({
   _id: String,
@@ -36,7 +11,7 @@ const ProviderResume = new Schema({
   rut: String
 })
 
-const Detail = new Schema({
+const Item = new Schema({
   supply: { type: ObjectId, ref: 'supplies' },
   line: Number,
   sku: String,
@@ -65,12 +40,38 @@ const Tax = new Schema(
 )
 
 const Bsale = new Schema({
-  id: String,
+  id: Number,
   month: Number,
   year: Number,
   idUrl: String,
   pdfUrl: String,
   xmlUrl: String
 })
+
+const schema = new Schema(
+  {
+    number: Number,
+    dteType: Number,
+    dteTypeName: String,
+
+    emissionDate: Date,
+    expirationDate: Date,
+    receptionDate: Date,
+
+    provider: ProviderResume,
+
+    items: [Item],
+
+    taxes: [Tax],
+    netAmount: Number,
+    exemptAmount: Number,
+    ivaAmount: Number,
+    totalAmount: Number,
+    paymentMethod: String,
+
+    bsale: Bsale
+  },
+  { timestamps: true }
+)
 
 module.exports = mongoose.model(modelName, schema, modelName)

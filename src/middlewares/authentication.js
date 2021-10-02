@@ -1,4 +1,4 @@
-const AuthTool = require('../tools/auth.tool')
+const AuthTool = require('../tools/auth')
 const UserService = require('../collections/users/service')
 
 const authMiddleware = async (req, res, next) => {

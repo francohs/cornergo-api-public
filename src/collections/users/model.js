@@ -1,6 +1,6 @@
 const mongoose = require('mongoose')
 const Schema = mongoose.Schema
-const BcryptTool = require('../../tools/bcrypt.tool')
+const BcryptTool = require('../../tools/bcrypt')
 
 const modelName = 'users'
 

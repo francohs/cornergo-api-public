@@ -1,5 +1,5 @@
 const User = require('./model')
-const { mapBaseService } = require('../../base/service.base')
+const { mapBaseService } = require('../../base/service')
 
 const getUserWithPassword = async username => {
   try {

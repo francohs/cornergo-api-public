@@ -1,6 +1,6 @@
 const moment = require('moment')
 
-const mapBaseService = collection => {
+const mapBaseService = Model => {
   return {
     getQueryDocs: async (query, select, sort, pagination) => {
       try {
@@ -15,7 +15,7 @@ const mapBaseService = collection => {
             })
           }
 
-          if (date.value) {
+          if (date && date.value) {
             const startDate = moment.utc(date.value).startOf('day').toDate()
             const endDate = moment.utc(date.value).endOf('day').toDate()
             $query[date.field] = { $gte: startDate, $lt: endDate }
@@ -32,9 +32,9 @@ const mapBaseService = collection => {
           }
         }
 
-        const count = await collection.countDocuments($query)
+        const count = await Model.countDocuments($query)
 
-        let modelQuery = collection.find($query)
+        let modelQuery = Model.find($query)
         console.log('$query: ', $query)
         console.log('$or: ', $query.$or)
 
@@ -65,7 +65,7 @@ const mapBaseService = collection => {
 
     getDocs: async () => {
       try {
-        return await collection.find({})
+        return await Model.find({})
       } catch (error) {
         throw error
       }
@@ -73,7 +73,7 @@ const mapBaseService = collection => {
 
     getDoc: async id => {
       try {
-        return await collection.findById(id)
+        return await Model.findById(id)
       } catch (error) {
         throw error
       }
@@ -81,7 +81,7 @@ const mapBaseService = collection => {
 
     getDocByField: async equal => {
       try {
-        return await collection.findOne(equal)
+        return await Model.findOne(equal)
       } catch (error) {
         throw error
       }
@@ -89,7 +89,7 @@ const mapBaseService = collection => {
 
     createDoc: async doc => {
       try {
-        const newDoc = new collection(doc)
+        const newDoc = new Model(doc)
 
         return await newDoc.save()
       } catch (error) {
@@ -99,7 +99,7 @@ const mapBaseService = collection => {
 
     updateDoc: async (id, doc) => {
       try {
-        return await collection.findByIdAndUpdate(id, doc, { new: true })
+        return await Model.findByIdAndUpdate(id, doc, { new: true })
       } catch (error) {
         throw error
       }
@@ -107,7 +107,7 @@ const mapBaseService = collection => {
 
     deleteDoc: async id => {
       try {
-        await collection.findByIdAndDelete(id)
+        await Model.findByIdAndDelete(id)
       } catch (error) {
         throw error
       }

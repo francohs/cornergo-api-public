@@ -1,5 +1,5 @@
-const AuthTool = require('../../tools/auth.tool')
-const BcryptTool = require('../../tools/bcrypt.tool')
+const AuthTool = require('../../tools/auth')
+const BcryptTool = require('../../tools/bcrypt')
 const UserService = require('../users/service')
 
 const login = async (req, res, next) => {

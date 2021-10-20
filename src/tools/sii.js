@@ -17,7 +17,7 @@ const taxes = {
   271: { rate: 18, name: 'AZUCAR ALTA' }
 }
 
-const paymentMethods = ['Contado', 'Crédito', 'Sin Costo']
+const paymentMethods = [null, 'Contado', 'Crédito', 'Sin Costo']
 
 module.exports = {
   dteTypeNames,

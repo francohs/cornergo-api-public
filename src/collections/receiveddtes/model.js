@@ -22,11 +22,11 @@ const Item = new Schema({
   unit: String,
   discountRate: Number,
   discountAmount: Number,
-  discountUnitAmount: Number,
   netAmount: Number,
   taxCode: Number,
   taxRate: Number,
   taxAmount: Number,
+  isExempt: Boolean,
   subtotal: Number
 })
 

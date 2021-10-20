@@ -21,12 +21,21 @@ const mapBaseService = Model => {
             $query[date.field] = { $gte: startDate, $lt: endDate }
           }
 
-          if (contains) {
+          if (contains && contains.value) {
             const value = new RegExp(`${contains.value}`)
 
             const $or = []
             contains.fields.forEach(field => {
-              $or.push({ [field]: { $regex: value, $options: 'i' } })
+              // $or.push({ [field]: { $regex: value, $options: 'i' } })
+              $or.push({
+                $expr: {
+                  $regexMatch: {
+                    input: { $toString: '$' + field },
+                    regex: value,
+                    options: 'i'
+                  }
+                }
+              })
             })
             $query['$or'] = $or
           }
@@ -36,7 +45,9 @@ const mapBaseService = Model => {
 
         let modelQuery = Model.find($query)
         console.log('$query: ', $query)
-        console.log('$or: ', $query.$or)
+        if ($query.$or) {
+          $query.$or.forEach($or => console.log($or.$expr.$regexMatch))
+        }
 
         if (select) {
           modelQuery = modelQuery.select(select.join(' '))
@@ -79,7 +90,7 @@ const mapBaseService = Model => {
       }
     },
 
-    getDocByField: async equal => {
+    findDoc: async equal => {
       try {
         return await Model.findOne(equal)
       } catch (error) {

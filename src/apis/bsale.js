@@ -1,6 +1,6 @@
 const axios = require('axios')
 const moment = require('moment')
-const { xml2js } = require('xml-js')
+const xmlParser = require('fast-xml-parser')
 
 const BSALE_API_URL = 'https://api.bsale.cl/v1/'
 const BsaleApi = axios.create({ baseURL: BSALE_API_URL })
@@ -8,7 +8,7 @@ BsaleApi.defaults.headers.common['access_token'] =
   'f7514386c0a0e0bcb11a7ac5441d6313b12edcf9'
 BsaleApi.defaults.headers.common['Accept'] = 'application/json'
 BsaleApi.defaults.headers.common['Content-Type'] = 'application/json'
-const OLD_DTES_OFFSET = 11714 - 19
+const OLD_DTES_OFFSET = 11881 - 19
 const BSALE_BOLETA = 1
 const BSALE_BOLETA_EXENTA = 29
 
@@ -32,9 +32,10 @@ const findByDate = async date => {
   return response.data.items
 }
 
-const getXmlData = async (urlXml, number) => {
-  const xmlData = fs.readFileSync(urlXml)
-  const { DTE } = xmlParser.parse(xmlData.toString()).EnvioDTE.SetDTE
+const getXmlData = async (xmlUrl, number) => {
+  // const xmlData = fs.readFileSync(xmlUrl)
+  const xmlData = (await axios.get(xmlUrl)).data
+  let { DTE } = xmlParser.parse(xmlData.toString()).EnvioDTE.SetDTE
 
   // fs.writeFileSync('./outputs/mutli_dte.json', JSON.stringify(parseData, null, 2))
 
@@ -44,13 +45,17 @@ const getXmlData = async (urlXml, number) => {
     })
   }
 
-  const { Detalle } = DTE.Documento
+  const { Totales } = DTE.Documento.Encabezado
+  if (!(Totales instanceof Array)) {
+    DTE.Documento.Encabezado.Totales = [Totales]
+  }
 
+  const { Detalle } = DTE.Documento
   if (!(Detalle instanceof Array)) {
     DTE.Documento.Detalle = [Detalle]
   }
 
-  DTE.Documento.Detalle = Detalle.map(Item => {
+  DTE.Documento.Detalle = DTE.Documento.Detalle.map(Item => {
     if (Item.CdgItem && !(Item.CdgItem instanceof Array)) {
       Item.CdgItem = [Item.CdgItem]
     }

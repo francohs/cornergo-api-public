@@ -1,17 +1,23 @@
 const service = require('./service')
 const { mapBaseController } = require('../../base/controller')
-const bsale = require('../../apis/bsale')
 
 module.exports = {
   ...mapBaseController(service),
 
   getQueryDocs: async (req, res, next) => {
     try {
-      const bsaleDtes = await bsale.find()
+      await service.syncBsaleDtes()
 
-      console.log(bsaleDtes)
+      const { query, select, sort, pagination } = req.body
 
-      res.status(200)
+      const { docs, count } = await service.getQueryDocs(
+        query,
+        select,
+        sort,
+        pagination
+      )
+
+      res.status(200).send({ docs, count })
     } catch (error) {
       next(error)
     }

@@ -1,15 +1,16 @@
 const Bsale = require('../../apis/bsale')
 const { mapBaseService } = require('../../base/service')
 const ReceivedDtes = require('./model')
-const Providers = require('../providers/model')
+const ProvidersService = require('../providers/service')
+const SuppliesService = require('../supplies/service')
 const Sii = require('../../tools/sii')
 
 const insertBsaleData = async dte => {
-  const provider = await Providers.findOne({ rut: dte.clientCode })
+  const provider = await ProvidersService.findDoc({ rut: dte.clientCode })
 
   return {
-    number: parseInt(dte.number),
-    dteType: parseInt(dte.codeSii),
+    number: dte.number,
+    dteType: dte.codeSii,
     dteTypeName: Sii.dteTypeNames[dte.codeSii],
 
     emissionDate: new Date(dte.emissionDate * 1000),
@@ -45,11 +46,15 @@ const insertBsaleData = async dte => {
 }
 
 const insertXmlData = async (dte, xmlData) => {
-  dte.expirationDate = xmlData.IdDoc.FchVenc
-  dte.paymentMethod = Sii.paymentMethods[xmlData.IdDoc.FmaPago]
+  const { Documento } = xmlData
+  const { IdDoc, Totales } = Documento.Encabezado
 
-  if (xmlData.Totales.ImptoReten) {
-    xmlData.Totales.ImptoReten.forEach(tax => {
+  dte.expirationDate = IdDoc.FchVenc ? IdDoc.FchVenc : null
+
+  dte.paymentMethod = Sii.paymentMethods[IdDoc.FmaPago]
+
+  if (Totales.ImptoReten) {
+    Totales.ImptoReten.forEach(tax => {
       dte.taxes.push({
         code: tax.TipoImp,
         rate: Sii.taxes[tax.TipoImp].rate,
@@ -58,26 +63,53 @@ const insertXmlData = async (dte, xmlData) => {
     })
   }
 
-  for (const Item of DTE.Documento.Detalle) {
-    dte.items.push({
-      supply: 'kj3ml2mo2m32k3lom2ll',
-      line: Detalle.NroLinDet,
-      sku: string,
-      code: string,
-      name: string,
-      description: string,
-      quantity: number,
-      unit: string,
-      discountRate: number,
-      discountAmount: number,
-      discountUnitAmount: number,
-      netAmount: number,
-      taxCode: number,
-      taxRate: number,
-      taxAmount: number,
-      subtotal: number
+  for (const Item of Documento.Detalle) {
+    const newItem = {
+      line: Item.NroLinDet,
+      sku: null,
+      code: null,
+      supply: null,
+      name: Item.NmbItem,
+      description: Item.DscItem,
+      quantity: Item.QtyItem,
+      unit: Item.UnmdItem,
+      discountRate: Item.DescuentoPct,
+      discountAmount: Item.DescuentoMonto,
+      netAmount: Item.PrcItem,
+      taxCode: Item.CodImpAdic,
+      taxRate: Sii.taxes[Item.CodImpAdic] ? Sii.taxes[Item.CodImpAdic].rate : 0,
+      taxAmount: Sii.taxes[Item.CodImpAdic]
+        ? parseInt(Sii.taxes[Item.CodImpAdic].rate * Item.PrcItem)
+        : 0,
+      isExempt: Item.IndExe != null,
+      subtotal: Item.MontoItem
+    }
+
+    if (Item.CdgItem) {
+      Item.CdgItem.forEach(dteCode => {
+        if (dteCode.TpoCodigo == 'EAN13') {
+          newItem.code = dteCode.VlrCodigo
+          newItem.sku = newItem.sku ? newItem.sku : dteCode.VlrCodigo
+        } else {
+          newItem.sku = dteCode.VlrCodigo
+        }
+      })
+    } else {
+      newItem.sku = Item.NmbItem
+    }
+
+    let supply = await SuppliesService.findDoc({
+      provider: dte.provider._id,
+      $or: [{ sku: newItem.sku }, { code: newItem.code }]
     })
+    if (!supply) {
+      supply = await SuppliesService.createSupplyByItem(dte.provider, newItem)
+    }
+    newItem.supply = supply._id
+
+    dte.items.push(newItem)
   }
+  return dte
 }
 
 const syncBsaleDtes = async () => {
@@ -93,7 +125,10 @@ const syncBsaleDtes = async () => {
       const newDtes = []
 
       for (bsaleDte of bsaleDtes) {
-        let newDte = insertBsaleData(bsaleDte)
+        // console.log(bsaleDte)
+        let newDte = await insertBsaleData(bsaleDte)
+
+        // console.log(newDte)
 
         if (newDte.bsale.xmlUrl) {
           const xmlData = await Bsale.getXmlData(
@@ -112,5 +147,6 @@ const syncBsaleDtes = async () => {
 }
 
 module.exports = {
-  ...mapBaseService(Model)
+  ...mapBaseService(ReceivedDtes),
+  syncBsaleDtes
 }

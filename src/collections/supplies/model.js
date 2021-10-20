@@ -7,11 +7,11 @@ const modelName = 'supplies'
 const schema = new Schema(
   {
     provider: { type: ObjectId, ref: 'providers' },
-    product: { type: ObjectId, ref: 'products' },
     providerAlias: { type: String },
+    product: { type: ObjectId, ref: 'products' },
+    productCode: { type: String },
     sku: { type: String },
     code: { type: String },
-    unitCode: { type: String },
     name: { type: String },
     unit: { type: String },
     multipler: { type: Number, default: 1 },
@@ -24,7 +24,7 @@ const schema = new Schema(
     taxRate: { type: Number },
     discountRate: { type: Number },
     isExempt: { type: Boolean, default: false },
-    unitCost: { type: Number },
+    unitCost: { type: Number, default: 1000 },
     lastBuy: { type: Date, default: Date.now },
     active: { type: Boolean, default: true }
   },

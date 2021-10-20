@@ -3,7 +3,7 @@ const chalk = require('chalk')
 const errorsMiddleware = (error, req, res, next) => {
   const status = error.status || 500
 
-  if (error.name === 'Error') {
+  if (['Error', 'TypeError', 'ReferenceError'].includes(error.name)) {
     console.log(error.stack)
   }
 

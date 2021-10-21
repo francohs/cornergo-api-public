@@ -109,34 +109,6 @@ const insertXmlData = async (dte, xmlData) => {
   return dte
 }
 
-const syncBsaleDtesOld = async () => {
-  try {
-    const bsaleDtesCount = await Bsale.count()
-
-    while (true) {
-      const dbDtesCount = await ReceivedDtes.countDocuments()
-      console.log(`Sync bsale Dtes: ${dbDtesCount} / ${bsaleDtesCount}`)
-      if (dbDtesCount >= bsaleDtesCount) break
-
-      const bsaleDtes = await Bsale.find(dbDtesCount)
-      const newDtes = []
-
-      for (bsaleDte of bsaleDtes) {
-        let newDte = await insertBsaleData(bsaleDte)
-
-        if (newDte.xmlUrl) {
-          const xmlData = await Bsale.getXmlData(newDte.xmlUrl, newDte.number)
-          newDte = await insertXmlData(newDte, xmlData)
-        }
-        newDtes.push(newDte)
-      }
-      await ReceivedDtes.insertMany(newDtes)
-    }
-  } catch (error) {
-    throw error
-  }
-}
-
 const syncBsaleDtes = async () => {
   try {
     const lastDbDte = await ReceivedDtes.find().sort({ bsaleId: -1 }).limit(1)

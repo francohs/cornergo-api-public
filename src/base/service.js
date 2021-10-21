@@ -16,9 +16,10 @@ const mapBaseService = Model => {
           }
 
           if (date && date.value) {
-            const startDate = moment.utc(date.value).startOf('day').toDate()
-            const endDate = moment.utc(date.value).endOf('day').toDate()
-            $query[date.field] = { $gte: startDate, $lt: endDate }
+            $query[date.field] = {
+              $gte: date.value + 'T00:00:00.000Z',
+              $lt: date.value + 'T23:59:59.999Z'
+            }
           }
 
           if (contains && contains.value) {

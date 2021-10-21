@@ -8,7 +8,7 @@ BsaleApi.defaults.headers.common['access_token'] =
   'f7514386c0a0e0bcb11a7ac5441d6313b12edcf9'
 BsaleApi.defaults.headers.common['Accept'] = 'application/json'
 BsaleApi.defaults.headers.common['Content-Type'] = 'application/json'
-const OLD_DTES_OFFSET = 11881 - 19
+const OLD_DTES_OFFSET = 11885 - 19
 const BSALE_BOLETA = 1
 const BSALE_BOLETA_EXENTA = 29
 
@@ -17,12 +17,20 @@ const count = async () => {
   return response.data.count - OLD_DTES_OFFSET
 }
 
-const find = async (offset = 0) => {
-  console.log(offset + OLD_DTES_OFFSET)
+const find = async (offset = OLD_DTES_OFFSET) => {
   const response = await BsaleApi.get('third_party_documents.json', {
-    params: { offset: offset + OLD_DTES_OFFSET }
+    params: { offset: offset - 19 }
   })
   return response.data.items
+}
+
+const findOne = async id => {
+  try {
+    const response = await BsaleApi.get(`third_party_documents/${id}.json`)
+    return response.data
+  } catch (e) {
+    return null
+  }
 }
 
 const findByDate = async date => {
@@ -45,9 +53,11 @@ const getXmlData = async (xmlUrl, number) => {
     })
   }
 
-  const { Totales } = DTE.Documento.Encabezado
-  if (!(Totales instanceof Array)) {
-    DTE.Documento.Encabezado.Totales = [Totales]
+  if (DTE.Documento.Encabezado.Totales.ImptoReten) {
+    const { ImptoReten } = DTE.Documento.Encabezado.Totales
+    if (!(ImptoReten instanceof Array)) {
+      DTE.Documento.Encabezado.Totales.ImptoReten = [ImptoReten]
+    }
   }
 
   const { Detalle } = DTE.Documento
@@ -90,6 +100,7 @@ const getXmlData = async (xmlUrl, number) => {
 module.exports = {
   count,
   find,
+  findOne,
   findByDate,
   getXmlData
 }

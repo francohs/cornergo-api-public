@@ -4,6 +4,7 @@ const ReceivedDtes = require('./model')
 const ProvidersService = require('../providers/service')
 const SuppliesService = require('../supplies/service')
 const Sii = require('../../tools/sii')
+const moment = require('moment')
 
 const insertBsaleData = async dte => {
   const provider = await ProvidersService.findDoc({ rut: dte.clientCode })
@@ -17,31 +18,23 @@ const insertBsaleData = async dte => {
     expirationDate: null,
     receptionDate: null,
 
-    provider: {
-      _id: provider ? provider._id : null,
-      alias: provider ? provider.alias : null,
-      rut: dte.clientCode,
-      name: dte.clientActivity.toUpperCase()
-    },
+    providerId: provider ? provider._id : null,
+    providerAlias: provider ? provider.alias : null,
+    providerName: dte.clientActivity,
+    providerRut: dte.clientCode,
 
     items: [],
 
     taxes: [],
-    netAmount: parseInt(dte.netAmount),
-    exemptAmount: parseInt(dte.exemptAmount),
-    ivaAmount: parseInt(dte.ivaAmount),
-    totalAmount: parseInt(dte.totalAmount),
+    netAmount: dte.netAmount,
+    exemptAmount: dte.exemptAmount,
+    ivaAmount: dte.ivaAmount,
+    totalAmount: dte.totalAmount,
     paymentMethod: null,
 
-    bsale: {
-      id: parseInt(dte.id),
-      month: parseInt(dte.month),
-      year: parseInt(dte.year),
-      idUrl: dte.href,
-      pdfUrl: dte.urlPdf,
-      xmlUrl: dte.urlXml
-    },
-    timestamp: new Date()
+    bsaleId: dte.id,
+    pdfUrl: dte.urlPdf,
+    xmlUrl: dte.urlXml
   }
 }
 
@@ -99,11 +92,15 @@ const insertXmlData = async (dte, xmlData) => {
     }
 
     let supply = await SuppliesService.findDoc({
-      provider: dte.provider._id,
+      provider: dte.providerId,
       $or: [{ sku: newItem.sku }, { code: newItem.code }]
     })
     if (!supply) {
-      supply = await SuppliesService.createSupplyByItem(dte.provider, newItem)
+      supply = await SuppliesService.createSupplyByItem(
+        dte.providerId,
+        dte.providerAlias,
+        newItem
+      )
     }
     newItem.supply = supply._id
 
@@ -112,7 +109,7 @@ const insertXmlData = async (dte, xmlData) => {
   return dte
 }
 
-const syncBsaleDtes = async () => {
+const syncBsaleDtesOld = async () => {
   try {
     const bsaleDtesCount = await Bsale.count()
 
@@ -125,21 +122,41 @@ const syncBsaleDtes = async () => {
       const newDtes = []
 
       for (bsaleDte of bsaleDtes) {
-        // console.log(bsaleDte)
         let newDte = await insertBsaleData(bsaleDte)
 
-        // console.log(newDte)
-
-        if (newDte.bsale.xmlUrl) {
-          const xmlData = await Bsale.getXmlData(
-            newDte.bsale.xmlUrl,
-            newDte.number
-          )
+        if (newDte.xmlUrl) {
+          const xmlData = await Bsale.getXmlData(newDte.xmlUrl, newDte.number)
           newDte = await insertXmlData(newDte, xmlData)
         }
         newDtes.push(newDte)
       }
       await ReceivedDtes.insertMany(newDtes)
+    }
+  } catch (error) {
+    throw error
+  }
+}
+
+const syncBsaleDtes = async () => {
+  try {
+    const lastDbDte = await ReceivedDtes.find().sort({ bsaleId: -1 }).limit(1)
+    let lastBsaleId = lastDbDte[0] ? lastDbDte[0].bsaleId : 11881
+
+    while (true) {
+      lastBsaleId++
+
+      const lastBsaleDte = await Bsale.findOne(lastBsaleId)
+      if (!lastBsaleDte) break
+
+      let newDte = await insertBsaleData(lastBsaleDte)
+
+      if (newDte.xmlUrl) {
+        const xmlData = await Bsale.getXmlData(newDte.xmlUrl, newDte.number)
+        newDte = await insertXmlData(newDte, xmlData)
+      }
+
+      await ReceivedDtes.create(newDte)
+      console.log({ bsaleDteCreated: lastBsaleId })
     }
   } catch (error) {
     throw error

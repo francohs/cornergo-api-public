@@ -6,45 +6,55 @@ const SuppliesService = require('../supplies/service')
 const Sii = require('../../tools/sii')
 const moment = require('moment')
 
-const insertBsaleData = async dte => {
-  const provider = await ProvidersService.findDoc({ rut: dte.clientCode })
+const insertBsaleData = (provider, bsaleDte) => {
+  const emissionDate = new Date(bsaleDte.emissionDate * 1000)
 
-  return {
-    number: dte.number,
-    dteType: dte.codeSii,
-    dteTypeName: Sii.dteTypeNames[dte.codeSii],
+  const dte = {
+    number: bsaleDte.number,
+    dteType: bsaleDte.codeSii,
+    dteTypeName: Sii.dteTypeNames[bsaleDte.codeSii],
 
-    emissionDate: new Date(dte.emissionDate * 1000),
+    emissionDate,
     expirationDate: null,
     receptionDate: null,
 
-    providerId: provider ? provider._id : null,
-    providerAlias: provider ? provider.alias : null,
-    providerName: dte.clientActivity,
-    providerRut: dte.clientCode,
+    providerId: null,
+    providerAlias: null,
+    providerName: bsaleDte.clientActivity,
+    providerRut: bsaleDte.clientCode,
 
     items: [],
 
     taxes: [],
-    netAmount: dte.netAmount,
-    exemptAmount: dte.exemptAmount,
-    ivaAmount: dte.ivaAmount,
-    totalAmount: dte.totalAmount,
+    netAmount: bsaleDte.netAmount,
+    exemptAmount: bsaleDte.exemptAmount,
+    ivaAmount: bsaleDte.ivaAmount,
+    totalAmount: bsaleDte.totalAmount,
     paymentMethod: null,
 
-    bsaleId: dte.id,
-    pdfUrl: dte.urlPdf,
-    xmlUrl: dte.urlXml
+    bsaleId: bsaleDte.id,
+    pdfUrl: bsaleDte.urlPdf,
+    xmlUrl: bsaleDte.urlXml
   }
+
+  if (provider) {
+    dte.expirationDate = moment(emissionDate).add(provider.payTimeLimit, 'days')
+    dte.providerId = provider._id
+    dte.providerAlias = provider.alias
+    dte.paymentMethod = provider.paymentMethod
+  }
+
+  return dte
 }
 
 const insertXmlData = async (dte, xmlData) => {
   const { Documento } = xmlData
   const { IdDoc, Totales } = Documento.Encabezado
 
-  dte.expirationDate = IdDoc.FchVenc ? IdDoc.FchVenc : null
-
+  dte.expirationDate = IdDoc.FchVenc ? IdDoc.FchVenc : dte.expirationDate
   dte.paymentMethod = Sii.paymentMethods[IdDoc.FmaPago]
+    ? Sii.paymentMethods[IdDoc.FmaPago]
+    : dte.paymentMethod
 
   if (Totales.ImptoReten) {
     Totales.ImptoReten.forEach(tax => {
@@ -120,7 +130,11 @@ const syncBsaleDtes = async () => {
       const lastBsaleDte = await Bsale.findOne(lastBsaleId)
       if (!lastBsaleDte) break
 
-      let newDte = await insertBsaleData(lastBsaleDte)
+      const provider = await ProvidersService.findDoc({
+        rut: lastBsaleDte.clientCode
+      })
+
+      let newDte = insertBsaleData(provider, lastBsaleDte)
 
       if (newDte.xmlUrl) {
         const xmlData = await Bsale.getXmlData(newDte.xmlUrl, newDte.number)
@@ -135,7 +149,31 @@ const syncBsaleDtes = async () => {
   }
 }
 
+const syncBsaleDte = async id => {
+  try {
+    console.log(`Sync bsale Dte id: ${id}`)
+    const bsaleDte = await Bsale.findOne(id)
+
+    if (bsaleDte.urlXml) {
+      const provider = await ProvidersService.findDoc({
+        rut: bsaleDte.clientCode
+      })
+      let newDte = insertBsaleData(provider, bsaleDte)
+
+      const xmlData = await Bsale.getXmlData(newDte.xmlUrl, newDte.number)
+      newDte = insertXmlData(newDte, xmlData)
+
+      return await ReceivedDtes.findOneAndUpdate({ bsaleId: id }, newDte, {
+        new: true
+      })
+    }
+  } catch (error) {
+    throw error
+  }
+}
+
 module.exports = {
   ...mapBaseService(ReceivedDtes),
-  syncBsaleDtes
+  syncBsaleDtes,
+  syncBsaleDte
 }

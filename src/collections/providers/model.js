@@ -5,17 +5,17 @@ const modelName = 'providers'
 
 const schema = new Schema(
   {
-    name: { type: String, required: true },
-    rut: { type: String, required: true },
-    alias: { type: String, required: true },
+    rut: { type: String, required: true, unique: true },
+    name: { type: String, required: true, uppercase: true },
+    alias: { type: String, required: true, unique: true, uppercase: true },
     payMethod: { type: String, default: 'Efectivo' },
     payTimeLimit: { type: Number, default: 0 },
     orderFrecuency: { type: Number, default: 7 },
     orderDays: { type: Array },
     shippingDays: { type: Array },
-    sellerName: { type: String },
-    email: { type: String },
-    phone: { type: Number },
+    sellerName: { type: String, default: '' },
+    email: { type: String, default: '' },
+    phone: { type: Number, default: null },
     active: { type: Boolean, default: true }
   },
   { timestamps: true }

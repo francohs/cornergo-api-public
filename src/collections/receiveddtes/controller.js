@@ -21,5 +21,17 @@ module.exports = {
     } catch (error) {
       next(error)
     }
+  },
+
+  syncBsaleDte: async (req, res, next) => {
+    try {
+      const { id } = req.params
+
+      const docUpdated = await service.syncBsaleDte(id)
+
+      res.status(200).send({ doc: docUpdated })
+    } catch (error) {
+      next(error)
+    }
   }
 }

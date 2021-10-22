@@ -46,7 +46,7 @@ const schema = new Schema(
     receptionDate: Date,
 
     providerId: ObjectId,
-    providerAlias: String,
+    providerAlias: { type: String, uppercase: true },
     providerName: { type: String, uppercase: true },
     providerRut: String,
 

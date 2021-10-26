@@ -161,7 +161,7 @@ const syncBsaleDte = async id => {
       let newDte = insertBsaleData(provider, bsaleDte)
 
       const xmlData = await Bsale.getXmlData(newDte.xmlUrl, newDte.number)
-      newDte = insertXmlData(newDte, xmlData)
+      newDte = await insertXmlData(newDte, xmlData)
 
       return await ReceivedDtes.findOneAndUpdate({ bsaleId: id }, newDte, {
         new: true

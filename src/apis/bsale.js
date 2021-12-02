@@ -8,18 +8,25 @@ BsaleApi.defaults.headers.common['access_token'] =
   'f7514386c0a0e0bcb11a7ac5441d6313b12edcf9'
 BsaleApi.defaults.headers.common['Accept'] = 'application/json'
 BsaleApi.defaults.headers.common['Content-Type'] = 'application/json'
-const OLD_DTES_OFFSET = 11885 - 19
+const OLD_DTES_OFFSET = 12249 // 12251
 const BSALE_BOLETA = 1
 const BSALE_BOLETA_EXENTA = 29
+const CompaniesService = require('../collections/companies/service')
 
 const count = async () => {
   const response = await BsaleApi.get('third_party_documents/count.json')
-  return response.data.count - OLD_DTES_OFFSET
+  console.log('bsale real count', response.data.count)
+
+  const company = await CompaniesService.getCompany()
+
+  return response.data.count - company.bsaleOffset
 }
 
-const find = async (offset = OLD_DTES_OFFSET) => {
+const find = async offset => {
+  const company = await CompaniesService.getCompany()
+
   const response = await BsaleApi.get('third_party_documents.json', {
-    params: { offset: offset - 19 }
+    params: { offset: offset + company.bsaleOffset }
   })
   return response.data.items
 }

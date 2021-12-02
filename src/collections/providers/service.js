@@ -18,5 +18,13 @@ module.exports = {
     } catch (error) {
       throw error
     }
+  },
+
+  getDistinctAliasByRut: async rut => {
+    try {
+      return await Providers.distinct('alias', { rut })
+    } catch (error) {
+      throw error
+    }
   }
 }

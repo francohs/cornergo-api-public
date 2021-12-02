@@ -9,11 +9,13 @@ const dteTypeNames = {
 }
 
 const taxes = {
+  18: { rate: 5, name: 'CARNE' },
   19: { rate: 12, name: 'HARINA' },
   24: { rate: 31.5, name: 'LICORES' },
   25: { rate: 20.5, name: 'VINOS' },
   26: { rate: 20.5, name: 'CERVEZAS' },
   27: { rate: 10, name: 'AZUCAR BAJA' },
+  35: { rate: 10, name: 'AZUCAR BAJA' },
   271: { rate: 18, name: 'AZUCAR ALTA' }
 }
 

@@ -3,7 +3,9 @@ const { mapBaseService } = require('../../base/service')
 const ReceivedDtes = require('./model')
 const ProvidersService = require('../providers/service')
 const SuppliesService = require('../supplies/service')
+const CompaniesService = require('../companies/service')
 const Sii = require('../../tools/sii')
+const Statistic = require('../../tools/statistic')
 const moment = require('moment')
 
 const insertBsaleData = (provider, bsaleDte) => {
@@ -44,6 +46,8 @@ const insertBsaleData = (provider, bsaleDte) => {
     dte.paymentMethod = provider.paymentMethod
   }
 
+  console.log(dte.providerName, dte.number, dte.bsaleId)
+
   return dte
 }
 
@@ -60,11 +64,13 @@ const insertXmlData = async (dte, xmlData) => {
     Totales.ImptoReten.forEach(tax => {
       dte.taxes.push({
         code: tax.TipoImp,
-        rate: Sii.taxes[tax.TipoImp].rate,
+        rate: Sii.taxes[tax.TipoImp] ? Sii.taxes[tax.TipoImp].rate : 1,
         amount: tax.MontoImp
       })
     })
   }
+
+  const itemsDistinctAlias = []
 
   for (const Item of Documento.Detalle) {
     const newItem = {
@@ -101,10 +107,15 @@ const insertXmlData = async (dte, xmlData) => {
       newItem.sku = Item.NmbItem
     }
 
+    const distinctAlias = await ProvidersService.getDistinctAliasByRut(
+      dte.providerRut
+    )
+
     let supply = await SuppliesService.findDoc({
-      provider: dte.providerId,
-      $or: [{ sku: newItem.sku }, { code: newItem.code }]
+      providerAlias: { $in: distinctAlias },
+      sku: newItem.sku
     })
+
     if (!supply) {
       supply = await SuppliesService.createSupplyByItem(
         dte.providerId,
@@ -113,22 +124,82 @@ const insertXmlData = async (dte, xmlData) => {
       )
     }
     newItem.supply = supply._id
+    itemsDistinctAlias.push(supply.providerAlias)
 
     dte.items.push(newItem)
   }
+
+  dte.providerAlias = Statistic.getMode(itemsDistinctAlias)
   return dte
 }
 
-const syncBsaleDtes = async () => {
+const syncBsaleDtesByCount = async () => {
+  try {
+    const bsaleDtesCount = await Bsale.count()
+
+    while (true) {
+      const dbDtesCount = await ReceivedDtes.countDocuments()
+      console.log(`Sync bsale Dtes: ${dbDtesCount} / ${bsaleDtesCount}`)
+      if (dbDtesCount >= bsaleDtesCount) break
+
+      const bsaleDtes = await Bsale.find(dbDtesCount)
+      const newDtes = []
+
+      for (bsaleDte of bsaleDtes) {
+        const provider = await ProvidersService.findDoc({
+          rut: bsaleDte.clientCode
+        })
+
+        let newDte = insertBsaleData(provider, bsaleDte)
+
+        if (newDte.xmlUrl) {
+          const existsDte = await ReceivedDtes.findOne({
+            bsaleId: newDte.bsaleId
+          })
+
+          if (existsDte && existsDte.xmlUrl) {
+            await CompaniesService.incBsaleOffset()
+            continue
+          }
+
+          const xmlData = await Bsale.getXmlData(newDte.xmlUrl, newDte.number)
+          newDte = await insertXmlData(newDte, xmlData)
+
+          if (existsDte) {
+            await ReceivedDtes.findByIdAndUpdate({ _id: existsDte._id }, newDte)
+            await CompaniesService.incBsaleOffset()
+            continue
+          }
+        }
+        newDtes.push(newDte)
+      }
+      await ReceivedDtes.insertMany(newDtes)
+    }
+  } catch (error) {
+    throw error
+  }
+}
+
+const syncBsaleDtesById = async () => {
   try {
     const lastDbDte = await ReceivedDtes.find().sort({ bsaleId: -1 }).limit(1)
     let lastBsaleId = lastDbDte[0] ? lastDbDte[0].bsaleId : 11881
 
+    let idAttempts = 0
     while (true) {
       lastBsaleId++
 
+      console.log(await Bsale.count())
+
       const lastBsaleDte = await Bsale.findOne(lastBsaleId)
-      if (!lastBsaleDte) break
+      if (!lastBsaleDte) {
+        if (idAttempts <= 0) {
+          idAttempts++
+          console.log(lastBsaleId, 'not found')
+          continue
+        } else break
+      }
+      idAttempts = 0
 
       const provider = await ProvidersService.findDoc({
         rut: lastBsaleDte.clientCode
@@ -163,10 +234,29 @@ const syncBsaleDte = async id => {
       const xmlData = await Bsale.getXmlData(newDte.xmlUrl, newDte.number)
       newDte = await insertXmlData(newDte, xmlData)
 
-      return await ReceivedDtes.findOneAndUpdate({ bsaleId: id }, newDte, {
-        new: true
-      })
+      const updatedDte = await ReceivedDtes.findOneAndUpdate(
+        { bsaleId: id },
+        newDte,
+        {
+          new: true
+        }
+      )
+
+      await CompaniesService.incBsaleOffset()
+
+      return updatedDte
     }
+  } catch (error) {
+    throw error
+  }
+}
+
+const getDoc = async id => {
+  try {
+    return await ReceivedDtes.findById(id).populate({
+      path: 'items.supply',
+      populate: { path: 'product' }
+    })
   } catch (error) {
     throw error
   }
@@ -174,6 +264,8 @@ const syncBsaleDte = async id => {
 
 module.exports = {
   ...mapBaseService(ReceivedDtes),
-  syncBsaleDtes,
-  syncBsaleDte
+  syncBsaleDtesById,
+  syncBsaleDtesByCount,
+  syncBsaleDte,
+  getDoc
 }

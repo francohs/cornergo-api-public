@@ -9,7 +9,7 @@ const createSupplyByItem = async (providerId, provierAlias, item) => {
       sku: item.sku,
       code: item.code,
       product: null,
-      unitCode: null,
+      productCode: null,
       name: item.name,
       unit: item.unit,
       netAmount: item.netAmount,

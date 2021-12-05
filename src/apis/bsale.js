@@ -1,6 +1,7 @@
 const axios = require('axios')
 const moment = require('moment')
-const xmlParser = require('fast-xml-parser')
+const { XMLParser } = require('fast-xml-parser')
+const xmlParser = new XMLParser()
 
 const BSALE_API_URL = 'https://api.bsale.cl/v1/'
 const BsaleApi = axios.create({ baseURL: BSALE_API_URL })

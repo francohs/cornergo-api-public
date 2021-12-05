@@ -135,9 +135,8 @@ const insertXmlData = async (dte, xmlData) => {
 
 const syncBsaleDtesByCount = async () => {
   try {
-    const bsaleDtesCount = await Bsale.count()
-
     while (true) {
+      const bsaleDtesCount = await Bsale.count()
       const dbDtesCount = await ReceivedDtes.countDocuments()
       console.log(`Sync bsale Dtes: ${dbDtesCount} / ${bsaleDtesCount}`)
       if (dbDtesCount >= bsaleDtesCount) break

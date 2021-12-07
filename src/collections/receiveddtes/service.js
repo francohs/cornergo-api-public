@@ -88,7 +88,7 @@ const insertXmlData = async (dte, xmlData) => {
       taxCode: Item.CodImpAdic,
       taxRate: Sii.taxes[Item.CodImpAdic] ? Sii.taxes[Item.CodImpAdic].rate : 0,
       taxAmount: Sii.taxes[Item.CodImpAdic]
-        ? parseInt(Sii.taxes[Item.CodImpAdic].rate * Item.PrcItem)
+        ? parseInt((Sii.taxes[Item.CodImpAdic].rate * Item.PrcItem) / 100)
         : 0,
       isExempt: Item.IndExe != null,
       subtotal: Item.MontoItem

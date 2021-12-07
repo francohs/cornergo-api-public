@@ -14,10 +14,13 @@ module.exports = {
 
   incBsaleOffset: async () => {
     try {
-      return await Model.findOneAndUpdate(
+      const updatedDoc = await Model.findOneAndUpdate(
         { _id: '5fae93a5378e42182886b016' },
-        { $inc: { bsaleOffset: 1 } }
+        { $inc: { bsaleOffset: 1 } },
+        { new: true }
       )
+      console.log('Change bsale offset:', updatedDoc.bsaleOffset)
+      return updatedDoc.bsaleOffset
     } catch (error) {
       throw error
     }

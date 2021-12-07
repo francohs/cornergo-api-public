@@ -16,7 +16,7 @@ const CompaniesService = require('../collections/companies/service')
 
 const count = async () => {
   const response = await BsaleApi.get('third_party_documents/count.json')
-  console.log('bsale real count', response.data.count)
+  console.log('Bsale count', response.data.count)
 
   const company = await CompaniesService.getCompany()
 

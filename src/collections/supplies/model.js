@@ -17,6 +17,11 @@ const schema = new Schema(
     multipler: { type: Number, default: 1 },
     packageQuantity: { type: Number, default: 1 },
     minOrder: { type: Number, default: 1 },
+    lastOrderQty: { type: Number, default: 1 },
+    lastOrderDate: { type: Date, default: Date.now },
+    lastReceiveQty: { type: Number, default: 1 },
+    lastReceiveDate: { type: Date, default: Date.now },
+    // lastBuy: { type: Date, default: Date.now },
     shippingCost: { type: Number, default: 1 },
     autoShippingCost: { type: Boolean, default: true },
     netAmount: { type: Number },
@@ -25,7 +30,6 @@ const schema = new Schema(
     discountRate: { type: Number },
     isExempt: { type: Boolean, default: false },
     unitCost: { type: Number, default: 1000 },
-    lastBuy: { type: Date, default: Date.now },
     active: { type: Boolean, default: true }
   },
   { timestamps: true }

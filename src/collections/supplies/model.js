@@ -4,6 +4,14 @@ const { ObjectId } = Schema.Types
 
 const modelName = 'supplies'
 
+const LastOrder = new Schema(
+  {
+    quantity: { type: Number, default: 1 },
+    date: { type: Date, default: Date.now }
+  },
+  { _id: false }
+)
+
 const schema = new Schema(
   {
     provider: { type: ObjectId, ref: 'providers' },
@@ -17,11 +25,8 @@ const schema = new Schema(
     multipler: { type: Number, default: 1 },
     packageQuantity: { type: Number, default: 1 },
     minOrder: { type: Number, default: 1 },
-    lastOrderQty: { type: Number, default: 1 },
-    lastOrderDate: { type: Date, default: Date.now },
-    lastReceiveQty: { type: Number, default: 1 },
-    lastReceiveDate: { type: Date, default: Date.now },
-    // lastBuy: { type: Date, default: Date.now },
+    lastOrder: LastOrder,
+    lastReceive: LastOrder,
     shippingCost: { type: Number, default: 1 },
     autoShippingCost: { type: Boolean, default: true },
     netAmount: { type: Number },

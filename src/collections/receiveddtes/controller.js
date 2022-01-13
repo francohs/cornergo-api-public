@@ -32,8 +32,22 @@ const syncBsaleDte = async (req, res, next) => {
   }
 }
 
+const receiveDte = async (req, res, next) => {
+  try {
+    const { id } = req.params
+    const receiveDte = req.body
+
+    await service.receiveDte(id, receiveDte)
+
+    res.status(200).send({ doc: {} })
+  } catch (error) {
+    next(error)
+  }
+}
+
 module.exports = {
   ...mapBaseController(service),
   getQueryDocs,
-  syncBsaleDte
+  syncBsaleDte,
+  receiveDte
 }

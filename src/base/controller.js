@@ -42,6 +42,16 @@ const mapBaseController = service => {
       }
     },
 
+    findDoc: async (req, res, next) => {
+      try {
+        const doc = await service.findDoc(req.body)
+
+        res.status(200).send({ doc })
+      } catch (error) {
+        next(error)
+      }
+    },
+
     createDoc: async (req, res, next) => {
       try {
         const doc = req.body.doc

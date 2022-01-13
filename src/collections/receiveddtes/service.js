@@ -4,6 +4,7 @@ const ReceivedDtes = require('./model')
 const ProvidersService = require('../providers/service')
 const SuppliesService = require('../supplies/service')
 const CompaniesService = require('../companies/service')
+const ProductsSalesService = require('../productssales/service')
 const Sii = require('../../tools/sii')
 const Statistic = require('../../tools/statistic')
 const moment = require('moment')
@@ -82,13 +83,13 @@ const insertXmlData = async (dte, xmlData) => {
       description: Item.DscItem,
       quantity: Item.QtyItem,
       unit: Item.UnmdItem,
-      discountRate: Item.DescuentoPct,
-      discountAmount: Item.DescuentoMonto,
+      discountRate: Item.DescuentoPct ? Item.DescuentoPct : 0,
+      discountAmount: Item.DescuentoMonto ? Item.DescuentoMonto : 0,
       netAmount: Item.PrcItem,
       taxCode: Item.CodImpAdic,
       taxRate: Sii.taxes[Item.CodImpAdic] ? Sii.taxes[Item.CodImpAdic].rate : 0,
       taxAmount: Sii.taxes[Item.CodImpAdic]
-        ? parseInt((Sii.taxes[Item.CodImpAdic].rate * Item.PrcItem) / 100)
+        ? parseInt((Sii.taxes[Item.CodImpAdic].rate * Item.MontoItem) / 100)
         : 0,
       isExempt: Item.IndExe != null,
       subtotal: Item.MontoItem
@@ -252,10 +253,48 @@ const syncBsaleDte = async id => {
 
 const getDoc = async id => {
   try {
-    return await ReceivedDtes.findById(id).populate({
-      path: 'items.supply',
-      populate: { path: 'product' }
-    })
+    const receivedDte = await ReceivedDtes.findById(id)
+      .populate({
+        path: 'items.supply',
+        populate: { path: 'product' }
+      })
+      .lean()
+
+    for (item of receivedDte.items) {
+      if (item.supply.product) {
+        item.supply.product.weekSales =
+          await ProductsSalesService.getProductSales(
+            item.supply.product.code,
+            'week'
+          )
+        item.supply.product.monthSales =
+          await ProductsSalesService.getProductSales(
+            item.supply.product.code,
+            'month'
+          )
+
+        let suggestedMin = item.supply.product.weekSales
+        if (!suggestedMin) {
+          suggestedMin = await ProductsSalesService.getWeekSaleMode(
+            item.supply.product.code
+          )
+        }
+        item.supply.product.suggestedMin = suggestedMin
+          ? Math.round(suggestedMin * 1.25)
+          : 4
+      }
+    }
+
+    return receivedDte
+  } catch (error) {
+    throw error
+  }
+}
+
+const receiveDte = async (id, receivedDte) => {
+  try {
+    receivedDte.items.forEach(item => console.log(item.supply.product))
+    return true
   } catch (error) {
     throw error
   }
@@ -266,5 +305,6 @@ module.exports = {
   syncBsaleDtesById,
   syncBsaleDtesByCount,
   syncBsaleDte,
-  getDoc
+  getDoc,
+  receiveDte
 }

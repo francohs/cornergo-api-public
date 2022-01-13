@@ -23,6 +23,7 @@ const schema = new Schema(
     name: { type: String },
     unit: { type: String },
     multipler: { type: Number, default: 1 },
+    autoPackageQty: { type: Boolean, default: true },
     packageQuantity: { type: Number, default: 1 },
     minOrder: { type: Number, default: 1 },
     lastOrder: LastOrder,

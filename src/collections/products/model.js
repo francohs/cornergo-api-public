@@ -6,7 +6,7 @@ const modelName = 'products'
 const schema = new Schema(
   {
     code: { type: String, required: true },
-    name: { type: String, required: true },
+    name: { type: String, uppercase: true, required: true },
     category: { type: String },
     stock: { type: Number, default: 0 },
     showcase: { type: Number, default: 4 },
@@ -31,7 +31,7 @@ const schema = new Schema(
     taxRate: { type: Number },
     isExempt: { type: Boolean, default: false },
     autoCost: { type: Boolean, default: true },
-    autoPrice: { type: Boolean, default: true }
+    autoPrice: { type: Boolean, default: false }
   },
   { timestamps: true }
 )

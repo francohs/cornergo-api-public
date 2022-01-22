@@ -45,7 +45,7 @@ const schema = new Schema(
     expirationDate: Date,
     receptionDate: Date,
 
-    providerId: ObjectId,
+    provider: { type: ObjectId, ref: 'providers' },
     providerAlias: { type: String, uppercase: true },
     providerName: { type: String, uppercase: true },
     providerRut: String,
@@ -59,7 +59,7 @@ const schema = new Schema(
     totalAmount: Number,
     paymentMethod: String,
 
-    bsaleId: Number,
+    bsaleId: { type: Number, unique: true },
     pdfUrl: String,
     xmlUrl: String
   },

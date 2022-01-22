@@ -36,8 +36,8 @@ const insertBsaleData = (provider, bsaleDte) => {
     paymentMethod: null,
 
     bsaleId: bsaleDte.id,
-    pdfUrl: bsaleDte.urlPdf,
-    xmlUrl: bsaleDte.urlXml
+    pdfUrl: bsaleDte.urlPdf ? bsaleDte.urlPdf : null,
+    xmlUrl: bsaleDte.urlXml ? bsaleDte.urlXml : null
   }
 
   if (provider) {
@@ -125,12 +125,15 @@ const insertXmlData = async (dte, xmlData) => {
       )
     }
     newItem.supply = supply._id
-    itemsDistinctAlias.push(supply.providerAlias)
+    if (supply.providerAlias) {
+      itemsDistinctAlias.push(supply.providerAlias)
+    }
 
     dte.items.push(newItem)
   }
 
   dte.providerAlias = Statistic.getMode(itemsDistinctAlias)
+
   return dte
 }
 
@@ -258,6 +261,7 @@ const getDoc = async id => {
         path: 'items.supply',
         populate: { path: 'product' }
       })
+      .populate('provider')
       .lean()
 
     for (item of receivedDte.items) {

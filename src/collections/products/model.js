@@ -21,17 +21,17 @@ const schema = new Schema(
     active: { type: Boolean, default: true },
 
     autoMin: { type: Boolean, default: true },
+    autoStock: { type: Boolean, default: true },
+    autoCost: { type: Boolean, default: true },
+    autoPrice: { type: Boolean, default: false },
     margin: { type: Number },
     jumboSlug: { type: String },
     jumboPrice: { type: Number, default: 0 },
     description: { type: String },
-    autoStock: { type: Boolean, default: true },
     lastStockUpdate: { type: Date },
     taxCode: { type: Number },
     taxRate: { type: Number },
-    isExempt: { type: Boolean, default: false },
-    autoCost: { type: Boolean, default: true },
-    autoPrice: { type: Boolean, default: false }
+    isExempt: { type: Boolean, default: false }
   },
   { timestamps: true }
 )

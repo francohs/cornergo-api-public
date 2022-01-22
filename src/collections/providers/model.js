@@ -9,6 +9,7 @@ const schema = new Schema(
     name: { type: String, required: true, uppercase: true },
     alias: { type: String, required: true, unique: true, uppercase: true },
     payMethod: { type: String, default: 'Efectivo' },
+    shippingCosts: { type: Boolean, default: false },
     payTimeLimit: { type: Number, default: 0 },
     orderFrecuency: { type: Number, default: 7 },
     orderDays: { type: Array },

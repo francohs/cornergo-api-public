@@ -37,9 +37,9 @@ const receiveDte = async (req, res, next) => {
     const { id } = req.params
     const receiveDte = req.body
 
-    await service.receiveDte(id, receiveDte)
+    const receptionDate = await service.receiveDte(id, receiveDte)
 
-    res.status(200).send({ doc: {} })
+    res.status(200).send({ receptionDate })
   } catch (error) {
     next(error)
   }

@@ -22,13 +22,14 @@ const schema = new Schema(
 
     autoMin: { type: Boolean, default: true },
     autoStock: { type: Boolean, default: true },
-    autoCost: { type: Boolean, default: true },
+    // autoCost: { type: Boolean, default: true },
     autoPrice: { type: Boolean, default: false },
     margin: { type: Number },
     jumboSlug: { type: String },
     jumboPrice: { type: Number, default: 0 },
     description: { type: String },
     lastStockUpdate: { type: Date },
+    lastReceive: { type: Date },
     taxCode: { type: Number },
     taxRate: { type: Number },
     isExempt: { type: Boolean, default: false }

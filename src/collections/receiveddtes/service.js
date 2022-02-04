@@ -3,6 +3,7 @@ const { mapBaseService } = require('../../base/service')
 const ReceivedDtes = require('./model')
 const ProvidersService = require('../providers/service')
 const SuppliesService = require('../supplies/service')
+const ProductsService = require('../products/service')
 const CompaniesService = require('../companies/service')
 const ProductsSalesService = require('../productssales/service')
 const Sii = require('../../tools/sii')
@@ -123,7 +124,11 @@ const insertXmlData = async (dte, xmlData) => {
         dte.providerAlias,
         newItem
       )
-    }
+    } else if (newItem.code) {
+      supply.code = newItem.code
+      supply.save()
+    } // provisorio
+
     newItem.supply = supply._id
     if (supply.providerAlias) {
       itemsDistinctAlias.push(supply.providerAlias)
@@ -137,51 +142,7 @@ const insertXmlData = async (dte, xmlData) => {
   return dte
 }
 
-const syncBsaleDtesByCount = async () => {
-  try {
-    while (true) {
-      const bsaleDtesCount = await Bsale.count()
-      const dbDtesCount = await ReceivedDtes.countDocuments()
-      console.log(`Sync bsale Dtes: ${dbDtesCount} / ${bsaleDtesCount}`)
-      if (dbDtesCount >= bsaleDtesCount) break
-
-      const bsaleDtes = await Bsale.find(dbDtesCount)
-      const newDtes = []
-
-      for (bsaleDte of bsaleDtes) {
-        const provider = await ProvidersService.findDoc({
-          rut: bsaleDte.clientCode
-        })
-
-        let newDte = insertBsaleData(provider, bsaleDte)
-
-        if (newDte.xmlUrl) {
-          const existsDte = await ReceivedDtes.findOne({
-            bsaleId: newDte.bsaleId
-          })
-
-          if (existsDte && existsDte.xmlUrl) {
-            await CompaniesService.incBsaleOffset()
-            continue
-          }
-
-          const xmlData = await Bsale.getXmlData(newDte.xmlUrl, newDte.number)
-          newDte = await insertXmlData(newDte, xmlData)
-
-          if (existsDte) {
-            await ReceivedDtes.findByIdAndUpdate({ _id: existsDte._id }, newDte)
-            await CompaniesService.incBsaleOffset()
-            continue
-          }
-        }
-        newDtes.push(newDte)
-      }
-      await ReceivedDtes.insertMany(newDtes)
-    }
-  } catch (error) {
-    throw error
-  }
-}
+const syncBsaleDtesByCount = async () => {}
 
 const syncBsaleDtesById = async () => {
   try {
@@ -277,15 +238,13 @@ const getDoc = async id => {
             'month'
           )
 
-        let suggestedMin = item.supply.product.weekSales
-        if (!suggestedMin) {
-          suggestedMin = await ProductsSalesService.getWeekSaleMode(
+        let calcMin = item.supply.product.weekSales
+        if (!calcMin) {
+          calcMin = await ProductsSalesService.getWeekSaleMode(
             item.supply.product.code
           )
         }
-        item.supply.product.suggestedMin = suggestedMin
-          ? Math.round(suggestedMin * 1.25)
-          : 4
+        item.supply.product.calcMin = calcMin ? Math.round(calcMin * 1.25) : 4
       }
     }
 
@@ -296,9 +255,63 @@ const getDoc = async id => {
 }
 
 const receiveDte = async (id, receivedDte) => {
+  const receptionDate = new Date()
+
   try {
-    receivedDte.items.forEach(item => console.log(item.supply.product))
-    return true
+    for (item of receivedDte.items) {
+      const { supply } = item
+      const { product } = supply
+
+      // provisorio
+      supply.name = item.name
+
+      if (supply.autoPackageQty) {
+        supply.packageQuantity = supply.multipler
+      }
+
+      supply.lastReceive = {
+        quantity: supply.units,
+        date: receptionDate
+      }
+
+      if (!supply.autoCost) {
+        supply.shippingCost = supply.calcShippingCost
+      }
+
+      if (product) {
+        product.provider = supply.providerAlias
+
+        product.lastReceive = receptionDate
+
+        if (supply.autoCost) {
+          product.cost = supply.calcCost
+          supply.cost = supply.calcCost
+        }
+
+        if (product.autoStock) {
+          product.stock = product.calcStock
+        }
+
+        if (product.autoMin) {
+          product.minimum = product.calcMin
+        }
+
+        if (product.autoPrice) {
+          product.price = product.calcPrice
+        } else {
+          product.marginRate = product.calcMargin
+        }
+
+        supply.product = product._id
+
+        await ProductsService.updateDoc(product._id, product)
+      }
+      await SuppliesService.updateDoc(supply._id, supply)
+    }
+
+    await ReceivedDtes.findByIdAndUpdate(id, { receptionDate })
+
+    return receptionDate
   } catch (error) {
     throw error
   }

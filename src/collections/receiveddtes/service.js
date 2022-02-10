@@ -43,7 +43,7 @@ const insertBsaleData = (provider, bsaleDte) => {
 
   if (provider) {
     dte.expirationDate = moment(emissionDate).add(provider.payTimeLimit, 'days')
-    dte.providerId = provider._id
+    dte.provider = provider._id
     dte.providerAlias = provider.alias
     dte.paymentMethod = provider.paymentMethod
   }
@@ -120,7 +120,7 @@ const insertXmlData = async (dte, xmlData) => {
 
     if (!supply) {
       supply = await SuppliesService.createSupplyByItem(
-        dte.providerId,
+        dte.provider,
         dte.providerAlias,
         newItem
       )
@@ -142,7 +142,51 @@ const insertXmlData = async (dte, xmlData) => {
   return dte
 }
 
-const syncBsaleDtesByCount = async () => {}
+const syncBsaleDtesByCount = async () => {
+  try {
+    while (true) {
+      const bsaleDtesCount = await Bsale.count()
+      const dbDtesCount = await ReceivedDtes.countDocuments()
+      console.log(`Sync bsale Dtes: ${dbDtesCount} / ${bsaleDtesCount}`)
+      if (dbDtesCount >= bsaleDtesCount) break
+
+      const bsaleDtes = await Bsale.find(dbDtesCount)
+      const newDtes = []
+
+      for (bsaleDte of bsaleDtes) {
+        const provider = await ProvidersService.findDoc({
+          rut: bsaleDte.clientCode
+        })
+
+        let newDte = insertBsaleData(provider, bsaleDte)
+
+        if (newDte.xmlUrl) {
+          const existsDte = await ReceivedDtes.findOne({
+            bsaleId: newDte.bsaleId
+          })
+
+          if (existsDte && existsDte.xmlUrl) {
+            await CompaniesService.incBsaleOffset()
+            continue
+          }
+
+          const xmlData = await Bsale.getXmlData(newDte.xmlUrl, newDte.number)
+          newDte = await insertXmlData(newDte, xmlData)
+
+          if (existsDte) {
+            await ReceivedDtes.findByIdAndUpdate({ _id: existsDte._id }, newDte)
+            await CompaniesService.incBsaleOffset()
+            continue
+          }
+        }
+        newDtes.push(newDte)
+      }
+      await ReceivedDtes.insertMany(newDtes)
+    }
+  } catch (error) {
+    throw error
+  }
+}
 
 const syncBsaleDtesById = async () => {
   try {

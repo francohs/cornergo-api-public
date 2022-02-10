@@ -4,7 +4,7 @@ const { ObjectId } = Schema.Types
 
 const modelName = 'supplies'
 
-const LastOrder = new Schema(
+const QuantityAndDate = new Schema(
   {
     quantity: { type: Number, default: 1 },
     date: { type: Date, default: Date.now }
@@ -26,9 +26,9 @@ const schema = new Schema(
     autoPackageQty: { type: Boolean, default: true },
     packageQuantity: { type: Number, default: 1 },
     minOrder: { type: Number, default: 1 },
-    lastOrder: LastOrder,
-    lastReceive: LastOrder,
-    shippingCost: { type: Number, default: 1 },
+    lastOrder: QuantityAndDate,
+    lastReceive: QuantityAndDate,
+    shippingCost: { type: Number, default: 0 },
     // autoShippingCost: { type: Boolean, default: true },
     autoCost: { type: Boolean, default: true },
     netAmount: { type: Number },

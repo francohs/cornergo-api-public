@@ -16,7 +16,7 @@ const schema = new Schema(
     shippingDays: { type: Array },
     sellerName: { type: String, default: '' },
     email: { type: String, default: '' },
-    phone: { type: Number, default: null },
+    phone: { type: String, default: '' },
     active: { type: Boolean, default: true }
   },
   { timestamps: true }

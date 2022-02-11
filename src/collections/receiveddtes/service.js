@@ -269,39 +269,17 @@ const getDoc = async id => {
       .populate('provider')
       .lean()
 
-    for (item of receivedDte.items) {
-      if (item.supply.product) {
-        const { code } = item.supply.product
-
-        const [weekSales, monthSales, salesMode] = await Promise.all([
-          ProductsSalesService.getProductSales(code, 'week'),
-          ProductsSalesService.getProductSales(code, 'month'),
-          ProductsSalesService.getWeekSaleMode(code)
-        ])
-
-        let calcMin = weekSales ? weekSales : salesMode
-        calcMin = calcMin ? Math.round(calcMin * 1.25) : 4
-
-        item.supply.product = {
-          ...item.supply.product,
-          weekSales,
-          monthSales,
-          calcMin
-        }
-      }
-    }
-
     return receivedDte
   } catch (error) {
     throw error
   }
 }
 
-const receiveDte = async (id, receivedDte) => {
-  const receptionDate = new Date()
+const updateDoc = async (id, doc) => {
+  doc.receptionDate = new Date()
 
   try {
-    for (item of receivedDte.items) {
+    for (item of doc.items) {
       const { supply } = item
       const { product } = supply
 
@@ -314,7 +292,7 @@ const receiveDte = async (id, receivedDte) => {
 
       supply.lastReceive = {
         quantity: supply.units,
-        date: receptionDate
+        date: doc.receptionDate
       }
 
       if (!supply.autoCost) {
@@ -324,7 +302,7 @@ const receiveDte = async (id, receivedDte) => {
       if (product) {
         product.provider = supply.providerAlias
 
-        product.lastReceive = receptionDate
+        product.lastReceive = doc.receptionDate
 
         if (supply.autoCost) {
           product.cost = supply.calcCost
@@ -335,26 +313,24 @@ const receiveDte = async (id, receivedDte) => {
           product.stock = product.calcStock
         }
 
-        if (product.autoMin) {
-          product.minimum = product.calcMin
-        }
-
         if (product.autoPrice) {
           product.price = product.calcPrice
         } else {
           product.marginRate = product.calcMargin
         }
 
-        supply.product = product._id
-
+        // supply.product = product._id
+        supply.product = product
         await ProductsService.updateDoc(product._id, product)
       }
+      // item.supply = supply._id
+      item.supply = supply
       await SuppliesService.updateDoc(supply._id, supply)
     }
-
-    await ReceivedDtes.findByIdAndUpdate(id, { receptionDate })
-
-    return receptionDate
+    await ReceivedDtes.findByIdAndUpdate(id, doc, { new: true })
+    const newDoc = await getDoc(id)
+    newDoc.items.forEach(item => console.log(item.supply.product))
+    return newDoc
   } catch (error) {
     throw error
   }
@@ -366,5 +342,5 @@ module.exports = {
   syncBsaleDtesByCount,
   syncBsaleDte,
   getDoc,
-  receiveDte
+  updateDoc
 }

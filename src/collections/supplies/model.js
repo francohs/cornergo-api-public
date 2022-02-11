@@ -6,8 +6,8 @@ const modelName = 'supplies'
 
 const QuantityAndDate = new Schema(
   {
-    quantity: { type: Number, default: 1 },
-    date: { type: Date, default: Date.now }
+    quantity: Number,
+    date: Date
   },
   { _id: false }
 )
@@ -26,8 +26,14 @@ const schema = new Schema(
     autoPackageQty: { type: Boolean, default: true },
     packageQuantity: { type: Number, default: 1 },
     minOrder: { type: Number, default: 1 },
-    lastOrder: QuantityAndDate,
-    lastReceive: QuantityAndDate,
+    lastOrder: {
+      type: QuantityAndDate,
+      default: { quantity: 1, date: Date.now }
+    },
+    lastReceive: {
+      type: QuantityAndDate,
+      default: { quantity: 1, date: Date.now }
+    },
     shippingCost: { type: Number, default: 0 },
     // autoShippingCost: { type: Boolean, default: true },
     autoCost: { type: Boolean, default: true },

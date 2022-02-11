@@ -3,6 +3,14 @@ const Schema = mongoose.Schema
 
 const modelName = 'products'
 
+const QuantityAndDate = new Schema(
+  {
+    quantity: Number,
+    date: Date
+  },
+  { _id: false }
+)
+
 const schema = new Schema(
   {
     code: { type: String, required: true },
@@ -11,7 +19,10 @@ const schema = new Schema(
     stock: { type: Number, default: 0 },
     autoStock: { type: Boolean, default: true },
     lastStockUpdate: { type: Date },
-    lastReceive: { type: Date },
+    lastReceive: {
+      type: QuantityAndDate,
+      default: { quantity: 1, date: Date.now }
+    },
     showcase: { type: Number, default: 4 },
     minimum: { type: Number, default: 4 },
     autoMin: { type: Boolean, default: true },
@@ -24,7 +35,6 @@ const schema = new Schema(
     autoPrice: { type: Boolean, default: false },
     margin: { type: Number },
     provider: { type: String },
-    lastBuy: { type: Date },
     lastSell: { type: Date },
     totalSells: { type: Number },
     jumboSlug: { type: String },

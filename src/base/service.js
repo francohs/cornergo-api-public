@@ -111,7 +111,6 @@ const mapBaseService = Model => {
 
     updateDoc: async (id, doc) => {
       try {
-        console.log({ id, doc })
         return await Model.findByIdAndUpdate(id, doc, { new: true })
       } catch (error) {
         throw error

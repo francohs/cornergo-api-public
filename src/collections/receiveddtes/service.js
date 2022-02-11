@@ -271,24 +271,23 @@ const getDoc = async id => {
 
     for (item of receivedDte.items) {
       if (item.supply.product) {
-        item.supply.product.weekSales =
-          await ProductsSalesService.getProductSales(
-            item.supply.product.code,
-            'week'
-          )
-        item.supply.product.monthSales =
-          await ProductsSalesService.getProductSales(
-            item.supply.product.code,
-            'month'
-          )
+        const { code } = item.supply.product
 
-        let calcMin = item.supply.product.weekSales
-        if (!calcMin) {
-          calcMin = await ProductsSalesService.getWeekSaleMode(
-            item.supply.product.code
-          )
+        const [weekSales, monthSales, salesMode] = await Promise.all([
+          ProductsSalesService.getProductSales(code, 'week'),
+          ProductsSalesService.getProductSales(code, 'month'),
+          ProductsSalesService.getWeekSaleMode(code)
+        ])
+
+        let calcMin = weekSales ? weekSales : salesMode
+        calcMin = calcMin ? Math.round(calcMin * 1.25) : 4
+
+        item.supply.product = {
+          ...item.supply.product,
+          weekSales,
+          monthSales,
+          calcMin
         }
-        item.supply.product.calcMin = calcMin ? Math.round(calcMin * 1.25) : 4
       }
     }
 

@@ -62,10 +62,12 @@ const getWeekSaleMode = async code => {
     }
   ])
 
-  return statistics.getMode(
-    sales.reduce((acc, curr) => {
-      return [...acc, curr.totalQuantity]
-    }, [])
+  return parseInt(
+    statistics.getMode(
+      sales.reduce((acc, curr) => {
+        return [...acc, curr.totalQuantity]
+      }, [])
+    )
   )
 }
 

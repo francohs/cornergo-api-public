@@ -5,8 +5,8 @@ const modelName = 'products'
 
 const QuantityAndDate = new Schema(
   {
-    quantity: Number,
-    date: Date
+    quantity: { type: Number, default: 1 },
+    updatedAt: { type: Date, default: Date.now }
   },
   { _id: false }
 )
@@ -19,10 +19,7 @@ const schema = new Schema(
     stock: { type: Number, default: 0 },
     autoStock: { type: Boolean, default: true },
     lastStockUpdate: { type: Date },
-    lastReceive: {
-      type: QuantityAndDate,
-      default: { quantity: 1, date: Date.now }
-    },
+    lastReceive: { type: QuantityAndDate, default: () => ({}) },
     showcase: { type: Number, default: 4 },
     minimum: { type: Number, default: 4 },
     autoMin: { type: Boolean, default: true },

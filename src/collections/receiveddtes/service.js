@@ -328,9 +328,7 @@ const updateDoc = async (id, doc) => {
       await SuppliesService.updateDoc(supply._id, supply)
     }
     await ReceivedDtes.findByIdAndUpdate(id, doc, { new: true })
-    const newDoc = await getDoc(id)
-    newDoc.items.forEach(item => console.log(item.supply.product))
-    return newDoc
+    return await getDoc(id)
   } catch (error) {
     throw error
   }

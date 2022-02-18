@@ -3,7 +3,7 @@ const { mapBaseService } = require('../../base/service')
 
 const getUserWithPassword = async username => {
   try {
-    return await User.findOne({ username }).select('+password')
+    return await User.findOne({ username }).select('+password').lean()
   } catch (error) {
     throw error
   }

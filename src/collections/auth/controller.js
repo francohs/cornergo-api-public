@@ -17,11 +17,10 @@ const login = async (req, res, next) => {
 
     const token = AuthTool.createToken(user)
 
+    user.password = undefined
+
     res.status(200).send({
-      user: {
-        _id: user._id,
-        username: user.username
-      },
+      user,
       token
     })
   } catch (error) {

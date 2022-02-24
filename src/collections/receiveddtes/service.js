@@ -5,7 +5,6 @@ const ProvidersService = require('../providers/service')
 const SuppliesService = require('../supplies/service')
 const ProductsService = require('../products/service')
 const CompaniesService = require('../companies/service')
-const ProductsSalesService = require('../productssales/service')
 const Sii = require('../../tools/sii')
 const Statistic = require('../../tools/statistic')
 const moment = require('moment')
@@ -334,11 +333,19 @@ const updateDoc = async (id, doc) => {
   }
 }
 
+const updateDocsForNewProvider = async newProvider => {
+  await ReceivedDtes.updateMany(
+    { providerRut: newProvider.rut },
+    { providerId: newProvider._id, providerAlias: newProvider.alias }
+  )
+}
+
 module.exports = {
   ...mapBaseService(ReceivedDtes),
   syncBsaleDtesById,
   syncBsaleDtesByCount,
   syncBsaleDte,
   getDoc,
-  updateDoc
+  updateDoc,
+  updateDocsForNewProvider
 }

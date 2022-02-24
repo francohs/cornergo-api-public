@@ -30,11 +30,11 @@ const schema = new Schema(
     lastReceive: { type: QuantityAndDate, default: () => ({}) },
     shippingCost: { type: Number, default: 0 },
     // autoShippingCost: { type: Boolean, default: true },
+    cost: { type: Number, default: 1000 },
     autoCost: { type: Boolean, default: true },
     netAmount: { type: Number },
     taxCode: { type: Number },
     isExempt: { type: Boolean, default: false },
-    unitCost: { type: Number, default: 1000 },
     active: { type: Boolean, default: true }
   },
   { timestamps: true }

@@ -38,11 +38,7 @@ const getDocsByDayOrder = async () => {
 
   for (let provider of providers) {
     for (let day of provider.orderDays) {
-      orderDays[day].push({
-        _id: provider._id,
-        alias: provider.alias,
-        lastOrder: provider.lastOrder
-      })
+      orderDays[day].push(provider)
     }
   }
 

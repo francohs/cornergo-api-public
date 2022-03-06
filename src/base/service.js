@@ -1,4 +1,5 @@
 const moment = require('moment')
+const UpdatesModel = require('../collections/updates/model')
 
 const mapBaseService = Model => {
   return {
@@ -109,13 +110,33 @@ const mapBaseService = Model => {
       }
     },
 
-    updateDoc: async (id, doc) => {
+    updateDoc: async (user, store, id, change) => {
       try {
-        return await Model.findByIdAndUpdate(id, doc, { new: true })
+        const field = Object.keys(change)[0]
+        const doc = await Model.findByIdAndUpdate(id, change).lean()
+        await UpdatesModel.create({
+          user: user._id,
+          username: user.username,
+          store,
+          id,
+          field,
+          oldValue: doc[field],
+          newValue: change[field]
+        })
+        doc[field] = change[field]
+        return doc
       } catch (error) {
         throw error
       }
     },
+
+    // updateLog: async (store, id, doc) => {
+    //   try {
+    //     await Model.findByIdAndUpdate(id, doc, { new: true })
+    //   } catch (error) {
+    //     throw error
+    //   }
+    // },
 
     deleteDoc: async id => {
       try {

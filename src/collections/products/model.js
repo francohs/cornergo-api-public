@@ -5,6 +5,7 @@ const modelName = 'products'
 
 const QuantityAndDate = new Schema(
   {
+    providerAlias: String,
     quantity: { type: Number, default: 1 },
     updatedAt: { type: Date, default: Date.now }
   },

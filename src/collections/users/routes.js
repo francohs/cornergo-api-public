@@ -1,6 +1,6 @@
 const Controller = require('./controller')
-const AuthMiddleware = require('../../middlewares/authentication')
 const routes = require('express').Router()
+const AuthMiddleware = require('../../middlewares/authentication')
 
 routes.use(AuthMiddleware)
 routes.get('/:id', Controller.getDoc)

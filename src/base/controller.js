@@ -67,10 +67,11 @@ const mapBaseController = service => {
 
     updateDoc: async (req, res, next) => {
       try {
+        const store = req.baseUrl.replace('/', '')
         const id = req.params.id
-        const doc = req.body.doc
+        const change = req.body.doc
 
-        const docUpdated = await service.updateDoc(id, doc)
+        const docUpdated = await service.updateDoc(req.user, store, id, change)
 
         res.status(200).send({ doc: docUpdated })
       } catch (error) {

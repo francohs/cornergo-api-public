@@ -120,8 +120,8 @@ const mapBaseService = Model => {
           store,
           id,
           field,
-          oldValue: doc[field],
-          newValue: change[field]
+          oldValue: doc[field].toString(),
+          newValue: change[field].toString()
         })
         doc[field] = change[field]
         return doc

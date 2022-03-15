@@ -1,6 +1,8 @@
 const Providers = require('./model')
 const ReceivedDtesService = require('../receiveddtes/model')
 const { mapBaseService } = require('../../base/service')
+const moment = require('moment')
+moment.locale('es')
 
 const createDoc = async doc => {
   try {
@@ -27,6 +29,16 @@ const getDocsByDayOrder = async () => {
     .select('alias orderDays lastOrder')
     .sort({ alias: 1 })
     .lean()
+
+  // const today = moment()
+  // const weekday = today.weekday()
+
+  // for (let day = 0; day < 5; day++) {
+  //   const addDays = day >= weekday ? day - weekday : 7 + day - weekday
+  //   const newDay = today.clone().add(addDays, 'days')
+  //   // .format('DD-MM-YYYY')
+  //   console.log(newDay.format('dddd').replace('é', 'e'))
+  // }
 
   const orderDays = {
     lunes: [],

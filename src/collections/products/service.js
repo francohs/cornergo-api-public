@@ -1,6 +1,6 @@
 const Products = require('./model')
 const { mapBaseService } = require('../../base/service')
-const ProductsSalesService = require('../productssales/service')
+const ProductsSalesService = require('../sales/service')
 
 module.exports = {
   ...mapBaseService(Products),

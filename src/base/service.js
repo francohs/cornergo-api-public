@@ -130,14 +130,6 @@ const mapBaseService = Model => {
       }
     },
 
-    // updateLog: async (store, id, doc) => {
-    //   try {
-    //     await Model.findByIdAndUpdate(id, doc, { new: true })
-    //   } catch (error) {
-    //     throw error
-    //   }
-    // },
-
     deleteDoc: async id => {
       try {
         await Model.findByIdAndDelete(id)

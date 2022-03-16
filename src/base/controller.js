@@ -32,9 +32,9 @@ const mapBaseController = service => {
         const id = req.params.id
         const doc = await service.getDoc(id)
 
-        if (!doc) {
-          return next(new Error('NotFoundException'))
-        }
+        // if (!doc) {
+        //   return next(new Error('NotFoundException'))
+        // }
 
         res.status(200).send({ doc })
       } catch (error) {

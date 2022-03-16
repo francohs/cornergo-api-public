@@ -1,8 +1,8 @@
 const Providers = require('./model')
 const ReceivedDtesService = require('../receiveddtes/model')
 const { mapBaseService } = require('../../base/service')
-const moment = require('moment')
-moment.locale('es')
+// const moment = require('moment')
+// moment.locale('es')
 
 const createDoc = async doc => {
   try {

@@ -24,7 +24,14 @@ const createSupplyByItem = async (providerId, provierAlias, item) => {
   }
 }
 
+async function getSuppliesByProductsIds(productsIds) {
+  return await Supplies.find({
+    product: { $in: productsIds }
+  }).lean()
+}
+
 module.exports = {
   ...mapBaseService(Supplies),
-  createSupplyByItem
+  createSupplyByItem,
+  getSuppliesByProductsIds
 }

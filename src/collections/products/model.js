@@ -32,7 +32,7 @@ const schema = new Schema(
     price: { type: Number, default: 1000 },
     autoPrice: { type: Boolean, default: false },
     margin: { type: Number },
-    provider: { type: String },
+    providers: { type: Array },
     lastSell: { type: Date },
     totalSells: { type: Number },
     jumboSlug: { type: String },

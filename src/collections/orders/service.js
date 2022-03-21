@@ -2,6 +2,7 @@ const Orders = require('./model')
 const ProvidersService = require('../providers/service')
 const ProductsService = require('../products/service')
 const SalesService = require('../sales/service')
+const SuppliesService = require('../supplies/service')
 const { mapBaseService } = require('../../base/service')
 
 async function getDocs() {
@@ -16,16 +17,13 @@ async function getDoc(providerId) {
 
     const provider = await ProvidersService.getDoc(providerId)
 
-    const products = await ProductsService.find({
-      providers: provider.alias,
-      active: true
-    })
+    const products = await ProductsService.getProductsByProvider(provider)
 
     const codes = products.reduce((p, c) => [...p, c.code], [])
-    const weekSales = await SalesService.getSales(codes, 'week')
-    const weekSalesAvg = await SalesService.getSalesAvg(codes)
+    const weekSales = await SalesService.getProductsSales(codes, 'week')
+    const weekSalesAvg = await SalesService.getProductsSalesAvg(codes)
 
-    const zeroSales = []
+    const checkStock = []
     const order = []
     const orderIds = []
 
@@ -41,49 +39,68 @@ async function getDoc(providerId) {
         saleAvg: weekSaleAvg
       }
 
-      if (!weekSale) {
-        zeroSales.push(item)
+      if (!weekSale || product.stock < 0) {
+        checkStock.push(item)
       } else if (product.stock < product.minimum || product.stock < weekSale) {
         order.push(item)
         orderIds.push(item._id)
       }
     }
 
-    const supplies = await Supplies.find({
-      product: { $in: orderIds },
-      active: true
-    }).toArray()
+    const supplies = await SuppliesService.getSuppliesByProductsIds(orderIds)
 
-    console.log(`\n[${products.length}] PROVIDER PRODUCTS-------------------`)
-    console.log(`\n[${zeroSales.length}] CHECK STOCK------------------------`)
-    zeroSales.forEach(i => console.log(i.name, i.stock, i.sale, i.saleAvg))
-    console.log(`\n[${order.length}] ORDER------------------------`)
-    order.forEach(p => {
-      console.log(p.name, p.stock, p.minimum, p.sale, p.saleAvg)
+    // console.log(`\n[${products.length}] PROVIDER PRODUCTS-------------------`)
 
-      const suppliesPerProduct = supplies.filter(
-        s => s.product == p._id.toString()
+    // console.log(`\n[${checkStock.length}] CHECK STOCK------------------------`)
+    // checkStock.forEach(i => console.log(i.name, i.stock, i.sale, i.saleAvg))
+
+    // console.log(`\n[${order.length}] ORDER------------------------`)
+    order.forEach(product => {
+      // console.log(
+      //   product.name,
+      //   product.stock,
+      //   product.minimum,
+      //   product.sale,
+      //   product.saleAvg
+      // )
+
+      product.supplies = supplies.filter(
+        s => s.product == product._id.toString()
       )
 
-      if (suppliesPerProduct.length == 0) console.log('\t[NOT SUPPLY]')
+      // if (suppliesPerProduct.length == 0) console.log('\t[NOT SUPPLY]')
 
-      for (supply of suppliesPerProduct) {
-        const stock = p.stock >= 0 ? p.stock : 0
-        const min = p.minimum >= p.sale ? p.minimum : p.sale
-        const quantity = Math.ceil((min - stock) / supply.packageQuantity)
-        console.log(
-          '\t',
-          supply.providerAlias,
-          supply.name,
-          supply.unit,
-          supply.packageQuantity,
-          supply.cost,
-          quantity
-        )
+      for (supply of product.supplies) {
+        const stock = product.stock >= 0 ? product.stock : 0
+        const min =
+          product.minimum >= product.sale ? product.minimum : product.sale
+        supply.orderQuantity = Math.ceil((min - stock) / supply.packageQuantity)
+
+        // console.log(
+        //   '\t',
+        //   supply.providerAlias,
+        //   supply.name,
+        //   supply.unit,
+        //   supply.packageQuantity,
+        //   supply.cost,
+        //   supply.orderQuantity
+        // )
       }
+
+      const providerSupplies = product.supplies.filter(
+        s => s.providerAlias == provider.alias && s.active
+      )
+      product.supply = providerSupplies.length
+        ? providerSupplies.reduce((prev, curr) =>
+            prev.cost < curr.cost ? prev : curr
+          )
+        : null
     })
 
-    return
+    return {
+      order,
+      checkStock
+    }
   } catch (error) {
     throw error
   }

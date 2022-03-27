@@ -3,6 +3,7 @@ const routes = require('express').Router()
 const AuthMiddleware = require('../../middlewares/authentication')
 
 routes.use(AuthMiddleware)
+routes.get('/inventory', Controller.getInventory)
 routes.get('/:id', Controller.getDoc)
 routes.get('/', Controller.getDocs)
 routes.post('/query', Controller.getQueryDocs)

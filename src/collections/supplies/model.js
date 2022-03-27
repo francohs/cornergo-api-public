@@ -26,8 +26,8 @@ const schema = new Schema(
     autoPackageQty: { type: Boolean, default: true },
     packageQuantity: { type: Number, default: 1 },
     minOrder: { type: Number, default: 1 },
-    lastOrder: { type: QuantityAndDate, default: () => ({}) },
-    lastReceive: { type: QuantityAndDate, default: () => ({}) },
+    lastOrdered: { type: QuantityAndDate, default: () => ({}) },
+    lastReceived: { type: QuantityAndDate, default: () => ({}) },
     shippingCost: { type: Number, default: 0 },
     // autoShippingCost: { type: Boolean, default: true },
     cost: { type: Number, default: 1000 }, //separate cost and productCost

@@ -1,22 +1,24 @@
 const Products = require('./model')
-const ProductsSalesService = require('../sales/service')
+const SalesService = require('../sales/service')
+const UpdatesService = require('../updates/service')
 const { mapBaseService } = require('../../base/service')
+const moment = require('moment')
 
-async function getProductsByProvider(provider) {
+const getProductsByProvider = async providerAlias => {
   return await Products.find({
-    providers: provider.alias,
+    providers: providerAlias,
     active: true
   }).lean()
 }
 
-async function getProductWithSales(id) {
+const getProductWithSales = async id => {
   try {
     const product = await Products.findById(id).lean()
 
     const [weekSales, monthSales, salesMode] = await Promise.all([
-      ProductsSalesService.getProductSales(product.code, 'week'),
-      ProductsSalesService.getProductSales(product.code, 'month'),
-      ProductsSalesService.getWeekSaleMode(product.code)
+      SalesService.getProductSales(product.code, 'week'),
+      SalesService.getProductSales(product.code, 'month'),
+      SalesService.getWeekSaleMode(product.code)
     ])
 
     let calcMin = weekSales ? weekSales : salesMode
@@ -33,9 +35,67 @@ async function getProductWithSales(id) {
   }
 }
 
+const getInventory = async providerAlias => {
+  try {
+    const products = await getProductsByProvider(providerAlias)
+
+    const codes = products.reduce((p, c) => [...p, c.code], [])
+    const weekSales = await SalesService.getProductsSales(codes, 'week')
+    const weekSalesAvg = await SalesService.getProductsSalesAvg(codes)
+
+    const checkStock = []
+
+    for (let product of products) {
+      let weekSale = weekSales.find(v => v.code == product.code)
+      weekSale = weekSale ? weekSale.quantity : 0
+      let weekSaleAvg = weekSalesAvg.find(v => v.code == product.code)
+      weekSaleAvg = weekSaleAvg ? weekSaleAvg.avg : 0
+
+      product = {
+        ...product,
+        sale: weekSale,
+        saleAvg: weekSaleAvg
+      }
+
+      if (!weekSale || product.stock < 0) {
+        const lastStockUpdate = moment(product.lastStockUpdate)
+        const diff = lastStockUpdate.diff(moment.now(), 'days')
+        if (!product.lastStockUpdate || diff > 3) {
+          checkStock.push(product)
+        }
+      }
+    }
+
+    return checkStock
+  } catch (error) {
+    throw error
+  }
+}
+
 module.exports = {
   ...mapBaseService(Products),
 
   getProductsByProvider,
-  getProductWithSales
+  getProductWithSales,
+  getInventory,
+
+  updateDoc: async (user, store, id, mod) => {
+    try {
+      const field = Object.keys(mod)[0]
+      if (field == 'stock') {
+        mod.lastStockUpdate = new Date()
+      }
+      const doc = await Products.findByIdAndUpdate(id, mod).lean()
+      await UpdatesService.createDoc(user, store, id, field, doc, mod)
+
+      doc[field] = mod[field]
+      if (field == 'stock') {
+        doc.lastStockUpdate = mod.lastStockUpdate
+      }
+
+      return doc
+    } catch (error) {
+      throw error
+    }
+  }
 }

@@ -98,6 +98,7 @@ async function getDoc(providerId) {
     })
 
     return {
+      provider,
       order,
       checkStock
     }

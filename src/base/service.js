@@ -110,10 +110,10 @@ const mapBaseService = Model => {
       }
     },
 
-    updateDoc: async (user, store, id, change) => {
+    updateDoc: async (user, store, id, mod) => {
       try {
-        const field = Object.keys(change)[0]
-        const doc = await Model.findByIdAndUpdate(id, change).lean()
+        const field = Object.keys(mod)[0]
+        const doc = await Model.findByIdAndUpdate(id, mod).lean()
         await UpdatesModel.create({
           user: user._id,
           username: user.username,
@@ -121,10 +121,18 @@ const mapBaseService = Model => {
           id,
           field,
           oldValue: doc[field].toString(),
-          newValue: change[field].toString()
+          newValue: mod[field].toString()
         })
-        doc[field] = change[field]
+        doc[field] = mod[field]
         return doc
+      } catch (error) {
+        throw error
+      }
+    },
+
+    replaceDoc: async (id, doc) => {
+      try {
+        return await Model.findByIdAndUpdate(id, doc, { new: true })
       } catch (error) {
         throw error
       }

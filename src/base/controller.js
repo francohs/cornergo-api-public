@@ -69,11 +69,24 @@ const mapBaseController = service => {
       try {
         const store = req.baseUrl.replace('/', '')
         const id = req.params.id
-        const change = req.body.doc
+        const mod = req.body.mod
 
-        const docUpdated = await service.updateDoc(req.user, store, id, change)
+        const docUpdated = await service.updateDoc(req.user, store, id, mod)
 
         res.status(200).send({ doc: docUpdated })
+      } catch (error) {
+        next(error)
+      }
+    },
+
+    replaceDoc: async (req, res, next) => {
+      try {
+        const id = req.params.id
+        const doc = req.body.doc
+
+        const docReplaced = await service.replaceDoc(id, doc)
+
+        res.status(200).send({ doc: docReplaced })
       } catch (error) {
         next(error)
       }

@@ -16,8 +16,7 @@ async function getDoc(providerId) {
       .sort({ createdAt: -1 })
 
     const provider = await ProvidersService.getDoc(providerId)
-
-    const products = await ProductsService.getProductsByProvider(provider)
+    const products = await ProductsService.getProductsByProvider(provider.alias)
 
     const codes = products.reduce((p, c) => [...p, c.code], [])
     const weekSales = await SalesService.getProductsSales(codes, 'week')
@@ -99,7 +98,7 @@ async function getDoc(providerId) {
 
     return {
       provider,
-      order,
+      order: order.filter(p => !!p.supply),
       checkStock
     }
   } catch (error) {

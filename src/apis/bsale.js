@@ -3,16 +3,35 @@ const moment = require('moment')
 const { XMLParser } = require('fast-xml-parser')
 const xmlParser = new XMLParser()
 
+const { BSALE_TOKEN } = process.env
+
 const BSALE_API_URL = 'https://api.bsale.cl/v1/'
 const BsaleApi = axios.create({ baseURL: BSALE_API_URL })
-BsaleApi.defaults.headers.common['access_token'] =
-  'f7514386c0a0e0bcb11a7ac5441d6313b12edcf9'
+BsaleApi.defaults.headers.common['access_token'] = BSALE_TOKEN
 BsaleApi.defaults.headers.common['Accept'] = 'application/json'
 BsaleApi.defaults.headers.common['Content-Type'] = 'application/json'
-const OLD_DTES_OFFSET = 12249 // 12251
-const BSALE_BOLETA = 1
-const BSALE_BOLETA_EXENTA = 29
 const CompaniesService = require('../collections/companies/service')
+
+const siiDteTypes = {
+  Boleta: 39,
+  'Boleta Exenta': 41
+}
+
+const siiDteTypesNames = {
+  39: 'Boleta Electronica',
+  41: 'Boleta Exenta Electronica'
+}
+
+const bsalePayTypes = {
+  Efectivo: 1,
+  'Tarjeta de Credito': 2,
+  'Nota de Credito - Devolucion': 3,
+  'Credito Cliente': 4,
+  Cheque: 5,
+  'Tarjeta de Debito': 6,
+  'Abono Cliente': 7,
+  'Transferencia Electronica': 8
+}
 
 const count = async () => {
   const response = await BsaleApi.get('third_party_documents/count.json')
@@ -105,10 +124,78 @@ const getXmlData = async (xmlUrl, number) => {
   return DTE
 }
 
+const postDte = async pos => {
+  const today = moment()
+  const unixToday = today.unix()
+
+  const dteDataToBsale = {
+    codeSii: siiDteTypes[pos.dteType],
+    emissionDate: unixToday,
+    expirationDate: unixToday,
+    officeId: 1,
+    declareSii: 1,
+    details: [],
+    payments: pos.pays.map(pay => ({
+      paymentTypeId: bsalePayTypes[pay.payType],
+      amount: pay.payAmount,
+      recordDate: unixToday
+    }))
+  }
+
+  let nAffects = 0
+  let nExcepts = 0
+
+  for (product of pos.items) {
+    dteDataToBsale.details.push({
+      comment: product.name,
+      quantity: product.quantity,
+      netUnitValue: product.isExempt ? product.price : product.price / 1.19,
+      taxId: product.isExempt ? '[]' : '[1]'
+    })
+    if (product.isExempt) nExcepts++
+    else nAffects++
+  }
+
+  if (nAffects == 0 && nExcepts > 0) {
+    dteDataToBsale.codeSii = siiDteTypes['Boleta Exenta']
+  }
+
+  console.log(dteDataToBsale)
+
+  const response = await BsaleApi.post('documents.json', dteDataToBsale)
+  const dteBsale = response.data
+
+  return {
+    number: dteBsale.number,
+    dteType: dteDataToBsale.codeSii,
+    dteTypeName: siiDteTypesNames[dteDataToBsale.codeSii],
+    emissionDate: today.toDate(),
+    sellerName: pos.sellerName,
+
+    items: pos.items,
+
+    netAmount: dteBsale.netAmount,
+    taxAmount: dteBsale.taxAmount,
+    exemptAmount: dteBsale.exemptAmount,
+    totalAmount: dteBsale.totalAmount,
+
+    pays: pos.pays,
+    totalPay: pos.totalPay,
+    changeAmount: pos.changeAmount,
+
+    ted: dteBsale.ted,
+
+    bsaleId: dteBsale.id,
+    pdfUrl: dteBsale.urlPdf,
+    xmlUrl: dteBsale.urlXml
+  }
+}
+
 module.exports = {
   count,
   find,
   findOne,
   findByDate,
-  getXmlData
+  getXmlData,
+  postDte
 }

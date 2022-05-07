@@ -1,5 +1,6 @@
 const mongoose = require('mongoose')
 const Schema = mongoose.Schema
+const { ObjectId } = Schema.Types
 
 const modelName = 'products'
 
@@ -12,11 +13,17 @@ const QuantityAndDate = new Schema(
   { _id: false }
 )
 
+const ItemPack = new Schema({
+  product: { type: ObjectId, ref: 'products' },
+  quantity: { type: Number, default: 1 }
+})
+
 const schema = new Schema(
   {
     code: { type: String, required: true },
     name: { type: String, uppercase: true, required: true },
     category: { type: String },
+    pack: [ItemPack],
     stock: { type: Number, default: 0 },
     autoStock: { type: Boolean, default: true },
     lastStockUpdate: { type: Date },

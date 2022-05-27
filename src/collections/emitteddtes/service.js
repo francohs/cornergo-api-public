@@ -8,11 +8,12 @@ module.exports = {
   createDoc: async doc => {
     try {
       const dte = await Bsale.postDte(doc)
-      const newDoc = new EmittedDtes(dte)
+      return dte
+      // const newDoc = new EmittedDtes(dte)
 
-      console.log(newDoc)
+      // console.log(newDoc)
 
-      return await newDoc.save()
+      // return await newDoc.save()
     } catch (error) {
       throw error
     }

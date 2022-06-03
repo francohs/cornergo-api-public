@@ -195,6 +195,7 @@ const postDte = async pos => {
     dteTypeName: siiDteTypesNames[posDataToBsale.codeSii],
     emissionDate: today.toDate(),
     sellerName: pos.sellerName,
+    client: pos.client,
 
     items: pos.items,
 
@@ -225,6 +226,8 @@ const postDte = async pos => {
     totalPay: pos.totalPay,
     changeAmount: pos.changeAmount,
 
+    ted: '<TED version="1.0">',
+
     // ted: '<TED version="1.0"><DD><RE>76260131-1</RE><TD>39</TD><F>438531</F><FE>2022-04-13</FE><RR>66666666-6</RR><RSR>sin cliente</RSR><MNT>200</MNT><IT1>CHOCMAN BLACK</IT1><CAF version="1.0"><DA><RE>76260131-1</RE><RS>SERVICIOS DE INGENIERIA BIGVISION SPA</RS><TD>39</TD><RNG><D>400001</D><H>500000</H></RNG><FA>2021-12-24</FA><RSAPK><M>xYXAtfLMacMS5iugzBZDnUvo6hSez8tvtC4+AtAw7/Gz/yt7sBCy2H4iX/fEiedz3G+0VeOIVRiGG42FmIL+nw==</M><E>Aw==</E></RSAPK><IDK>300</IDK></DA><FRMA algoritmo="SHA1withRSA">IS/G1rlcF3n/2nCEVBx7a8pGtxXV5gEYfBAVK4O24WX8wXt09BXCphzPImMFH86UtEbjHUnSKyvHJX/tjueKPQ==</FRMA></CAF><TSTED>2022-04-12T22:41:13</TSTED></DD><FRMT algoritmo="SHA1withRSA">wbmddhePGAHoV02PRbObJSMVQwy4HMoE17cVOqm/9zO+N3I7YA1dKfEoyDU+2RQulzMklJ1cN5EPWFZCZQYa9Q==</FRMT></TED>',
 
     bsaleId: Math.floor(Math.random() * 1000),
@@ -232,7 +235,7 @@ const postDte = async pos => {
     xmlUrl: 'https://api.bsale.cl/v1/12271/files/29e7853a0051.xml'
   }
 
-  console.log(response)
+  return response
 }
 
 module.exports = {

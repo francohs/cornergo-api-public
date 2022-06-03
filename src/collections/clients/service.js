@@ -10,5 +10,15 @@ module.exports = {
     } catch (error) {
       throw error
     }
+  },
+
+  incBalance: async (id, amount) => {
+    try {
+      return await Model.findByIdAndUpdate(id, {
+        $inc: { balance: amount }
+      })
+    } catch (error) {
+      throw error
+    }
   }
 }

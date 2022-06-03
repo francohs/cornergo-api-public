@@ -1,6 +1,7 @@
 const EmittedDtes = require('./model')
 const { mapBaseService } = require('../../base/service')
 const Bsale = require('../../apis/bsale')
+const ClientsService = require('../clients/service')
 
 module.exports = {
   ...mapBaseService(EmittedDtes),
@@ -8,12 +9,15 @@ module.exports = {
   createDoc: async doc => {
     try {
       const dte = await Bsale.postDte(doc)
-      return dte
-      // const newDoc = new EmittedDtes(dte)
+      const newDoc = new EmittedDtes(dte)
 
-      // console.log(newDoc)
+      if (newDoc.client) {
+        await ClientsService.incBalance(newDoc.client, newDoc.totalAmount)
+      }
 
-      // return await newDoc.save()
+      console.log(newDoc)
+
+      return await newDoc.save()
     } catch (error) {
       throw error
     }

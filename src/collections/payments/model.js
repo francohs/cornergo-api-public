@@ -7,10 +7,10 @@ const modelName = 'payments'
 const schema = new Schema(
   {
     client: { type: ObjectId, ref: 'Clients' },
-    payMethod: String,
+    payType: String,
     amount: Number
   },
-  { timestamps: { createdAt: true } }
+  { timestamps: { createdAt: true, updatedAt: false } }
 )
 
 module.exports = mongoose.model(modelName, schema, modelName)

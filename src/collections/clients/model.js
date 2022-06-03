@@ -12,7 +12,7 @@ const schema = new Schema(
     address: String,
     balance: { type: Number, default: 0 },
     isCredit: { type: Boolean, default: true },
-    maxCreedit: { type: Number, default: 100000 },
+    maxCredit: { type: Number, default: 100000 },
     dteType: { type: String, default: 'Boleta' },
     active: { type: Boolean, default: true }
   },

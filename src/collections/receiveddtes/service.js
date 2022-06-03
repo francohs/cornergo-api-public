@@ -180,9 +180,10 @@ const syncBsaleDtesByCount = async () => {
         }
         newDtes.push(newDte)
       }
-      await ReceivedDtes.insertMany(newDtes)
+      await ReceivedDtes.insertMany(newDtes, { ordered: false })
     }
   } catch (error) {
+    console.log({ error })
     throw error
   }
 }

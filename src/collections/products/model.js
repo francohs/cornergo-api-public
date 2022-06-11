@@ -38,6 +38,7 @@ const schema = new Schema(
     marginRate: { type: Number, default: 40 },
     price: { type: Number, default: 1000 },
     autoPrice: { type: Boolean, default: false },
+    batPrice: { type: Number, default: 0 },
     margin: { type: Number },
     providers: { type: Array },
     lastSell: { type: Date },

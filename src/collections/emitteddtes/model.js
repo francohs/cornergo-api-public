@@ -33,7 +33,7 @@ const schema = new Schema(
     dteTypeName: String,
     emissionDate: Date,
     sellerName: String,
-    client: { type: ObjectId, ref: 'Clients' },
+    client: { type: ObjectId, ref: 'clients' },
 
     items: [Item],
 

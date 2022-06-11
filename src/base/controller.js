@@ -55,7 +55,6 @@ const mapBaseController = service => {
     createDoc: async (req, res, next) => {
       try {
         const doc = req.body.doc
-        console.log(doc)
 
         const newdoc = await service.createDoc(doc)
 

@@ -6,13 +6,21 @@ const ClientsService = require('../clients/service')
 module.exports = {
   ...mapBaseService(EmittedDtes),
 
+  getDoc: async id => {
+    try {
+      return await EmittedDtes.findById(id).populate('client')
+    } catch (error) {
+      throw error
+    }
+  },
+
   createDoc: async doc => {
     try {
       const dte = await Bsale.postDte(doc)
       const newDoc = new EmittedDtes(dte)
 
       if (newDoc.client) {
-        await ClientsService.incBalance(newDoc.client, newDoc.totalAmount)
+        await ClientsService.incBalance(newDoc.client, -newDoc.totalAmount)
       }
 
       console.log(newDoc)

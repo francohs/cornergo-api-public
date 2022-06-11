@@ -142,22 +142,46 @@ const postDte = async pos => {
     }))
   }
 
-  let nAffects = 0
-  let nExcepts = 0
+  // let nAffects = 0
+  // let nExcepts = 0
+
+  // for (product of pos.items) {
+  //   posDataToBsale.details.push({
+  //     comment: product.name,
+  //     quantity: product.quantity,
+  //     netUnitValue: product.isExempt ? product.price : product.price / 1.19,
+  //     taxId: product.isExempt ? '[]' : '[1]'
+  //   })
+  //   if (product.isExempt) nExcepts++
+  //   else nAffects++
+  // }
+
+  // if (nAffects == 0 && nExcepts > 0) {
+  //   posDataToBsale.codeSii = siiDteTypes['Boleta Exenta']
+  // }
 
   for (product of pos.items) {
-    posDataToBsale.details.push({
-      comment: product.name,
-      quantity: product.quantity,
-      netUnitValue: product.isExempt ? product.price : product.price / 1.19,
-      taxId: product.isExempt ? '[]' : '[1]'
-    })
-    if (product.isExempt) nExcepts++
-    else nAffects++
-  }
-
-  if (nAffects == 0 && nExcepts > 0) {
-    posDataToBsale.codeSii = siiDteTypes['Boleta Exenta']
+    if (product.isExempt) {
+      posDataToBsale.details.push({
+        comment: product.name,
+        quantity: product.quantity,
+        netUnitValue: product.batPrice,
+        taxId: '[]'
+      })
+      posDataToBsale.details.push({
+        comment: 'MONTO AFECTO CIGARROS',
+        quantity: product.quantity,
+        netUnitValue: product.price - product.batPrice,
+        taxId: '[1]'
+      })
+    } else {
+      posDataToBsale.details.push({
+        comment: product.name,
+        quantity: product.quantity,
+        netUnitValue: product.price / 1.19,
+        taxId: '[1]'
+      })
+    }
   }
 
   // console.log(posDataToBsale)

@@ -46,30 +46,30 @@ const mapBaseService = Model => {
         const count = await Model.countDocuments($query)
 
         let modelQuery = Model.find($query)
-        console.log('$query: ', $query)
+        // console.log('$query: ', $query)
         if ($query.$or) {
           $query.$or.forEach($or => console.log($or.$expr.$regexMatch))
         }
 
         if (select) {
           modelQuery = modelQuery.select(select.join(' '))
-          console.log({ select })
+          // console.log({ select })
         }
 
         if (sort) {
           modelQuery = modelQuery.sort(sort)
-          console.log({ sort })
+          // console.log({ sort })
         }
 
         if (pagination) {
           const skip = (pagination.page - 1) * pagination.rowsPerPage
           modelQuery = modelQuery.skip(skip).limit(pagination.rowsPerPage)
-          console.log({ pagination, skip })
+          // console.log({ pagination, skip })
         }
 
         const docs = await modelQuery
 
-        console.log({ docs: `${docs.length} / ${count}` })
+        // console.log({ docs: `${docs.length} / ${count}` })
         return { docs, count }
       } catch (error) {
         throw error
@@ -79,6 +79,19 @@ const mapBaseService = Model => {
     getDocs: async () => {
       try {
         return await Model.find({})
+      } catch (error) {
+        throw error
+      }
+    },
+
+    findDocsByDate: async (field, date) => {
+      try {
+        return await Model.find({
+          [field]: {
+            $gte: date + 'T00:00:00.000Z',
+            $lt: date + 'T23:59:59.999Z'
+          }
+        })
       } catch (error) {
         throw error
       }

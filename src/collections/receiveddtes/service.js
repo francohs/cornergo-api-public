@@ -8,6 +8,9 @@ const CompaniesService = require('../companies/service')
 const Sii = require('../../tools/sii')
 const Statistic = require('../../tools/statistic')
 const moment = require('moment')
+const chalk = require('chalk')
+
+const ReceivedDtesService = mapBaseService(ReceivedDtes)
 
 const insertBsaleData = (provider, bsaleDte) => {
   const emissionDate = new Date(bsaleDte.emissionDate * 1000)
@@ -46,8 +49,6 @@ const insertBsaleData = (provider, bsaleDte) => {
     dte.providerAlias = provider.alias
     dte.paymentMethod = provider.paymentMethod
   }
-
-  console.log(dte.providerName, dte.number, dte.bsaleId)
 
   return dte
 }
@@ -139,6 +140,96 @@ const insertXmlData = async (dte, xmlData) => {
   dte.providerAlias = Statistic.getMode(itemsDistinctAlias)
 
   return dte
+}
+
+const syncBsaleDtesByDate = async (query, select, sort, pagination) => {
+  const bsaleDtes = await Bsale.findByDate(query.date.value)
+  const dbDtes = await ReceivedDtesService.getQueryDocs(
+    query,
+    undefined,
+    sort,
+    pagination
+  )
+  console.log('Sync DTEs:', `${dbDtes.count} / ${bsaleDtes.length}`)
+
+  const bsaleDtesWithXml = bsaleDtes.filter(dte => dte.urlXml)
+  const dbDtesWithXml = dbDtes.docs.filter(dte => dte.xmlUrl)
+
+  console.log(
+    'Sync XML:',
+    `${dbDtesWithXml.length} / ${bsaleDtesWithXml.length}`
+  )
+
+  if (
+    dbDtes.count < bsaleDtes.length ||
+    dbDtesWithXml.length < bsaleDtesWithXml.length
+  ) {
+    const newDtes = []
+
+    for (bsaleDte of bsaleDtes) {
+      let existsDte = dbDtes.docs.find(dte => dte.bsaleId == bsaleDte.id)
+
+      if (existsDte) {
+        if (existsDte.xmlUrl) {
+          continue
+        } else {
+          if (bsaleDte.urlXml) {
+            existsDte.pdfUrl = bsaleDte.urlPdf
+            existsDte.xmlUrl = bsaleDte.urlXml
+
+            const xmlData = await Bsale.getXmlData(
+              existsDte.xmlUrl,
+              existsDte.number
+            )
+            existsDte = await insertXmlData(existsDte, xmlData)
+
+            await ReceivedDtes.findByIdAndUpdate(
+              { _id: existsDte._id },
+              existsDte
+            )
+
+            console.log(
+              `%s ${existsDte.providerName} ${existsDte.number} ${existsDte.bsaleId}`,
+              chalk.blue('XML')
+            )
+            continue
+          }
+        }
+      } else {
+        const provider = await ProvidersService.findDoc({
+          rut: bsaleDte.clientCode
+        })
+
+        let newDte = insertBsaleData(provider, bsaleDte)
+
+        if (newDte.xmlUrl) {
+          const xmlData = await Bsale.getXmlData(newDte.xmlUrl, newDte.number)
+          newDte = await insertXmlData(newDte, xmlData)
+
+          console.log(
+            `%s ${newDte.providerName} ${newDte.number} ${newDte.bsaleId}`,
+            chalk.greenBright('NEW')
+          )
+        } else {
+          console.log(
+            `%s ${newDte.providerName} ${newDte.number} ${newDte.bsaleId}`,
+            chalk.yellow('NO XML')
+          )
+        }
+
+        newDtes.push(newDte)
+      }
+    }
+    await ReceivedDtes.insertMany(newDtes, { ordered: false })
+
+    return await ReceivedDtesService.getQueryDocs(
+      query,
+      undefined,
+      sort,
+      pagination
+    )
+  }
+  return dbDtes
 }
 
 const syncBsaleDtesByCount = async () => {
@@ -342,7 +433,8 @@ const updateDocsForNewProvider = async newProvider => {
 }
 
 module.exports = {
-  ...mapBaseService(ReceivedDtes),
+  ...ReceivedDtesService,
+  syncBsaleDtesByDate,
   syncBsaleDtesById,
   syncBsaleDtesByCount,
   syncBsaleDte,

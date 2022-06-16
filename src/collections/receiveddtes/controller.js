@@ -3,11 +3,18 @@ const { mapBaseController } = require('../../base/controller')
 
 const getQueryDocs = async (req, res, next) => {
   try {
-    await service.syncBsaleDtesByCount()
+    // await service.syncBsaleDtesByCount()
 
     const { query, select, sort, pagination } = req.body
 
-    const { docs, count } = await service.getQueryDocs(
+    // const { docs, count } = await service.getQueryDocs(
+    //   query,
+    //   select,
+    //   sort,
+    //   pagination
+    // )
+
+    const { docs, count } = await service.syncBsaleDtesByDate(
       query,
       select,
       sort,

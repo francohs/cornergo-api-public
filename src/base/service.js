@@ -3,7 +3,7 @@ const UpdatesModel = require('../collections/updates/model')
 
 const mapBaseService = Model => {
   return {
-    getQueryDocs: async (query, select, sort, pagination) => {
+    getQueryDocs: async (query, select, sort, pagination, populate) => {
       try {
         const $query = {}
 
@@ -28,7 +28,6 @@ const mapBaseService = Model => {
 
             const $or = []
             contains.fields.forEach(field => {
-              // $or.push({ [field]: { $regex: value, $options: 'i' } })
               $or.push({
                 $expr: {
                   $regexMatch: {
@@ -46,30 +45,35 @@ const mapBaseService = Model => {
         const count = await Model.countDocuments($query)
 
         let modelQuery = Model.find($query)
-        // console.log('$query: ', $query)
+        console.log('$query: ', $query)
         if ($query.$or) {
           $query.$or.forEach($or => console.log($or.$expr.$regexMatch))
         }
 
         if (select) {
           modelQuery = modelQuery.select(select.join(' '))
-          // console.log({ select })
+          console.log({ select })
         }
 
         if (sort) {
           modelQuery = modelQuery.sort(sort)
-          // console.log({ sort })
+          console.log({ sort })
         }
 
         if (pagination) {
           const skip = (pagination.page - 1) * pagination.rowsPerPage
           modelQuery = modelQuery.skip(skip).limit(pagination.rowsPerPage)
-          // console.log({ pagination, skip })
+          console.log({ pagination, skip })
+        }
+
+        if (populate) {
+          modelQuery = modelQuery.populate(populate.join(' '))
+          console.log({ populate })
         }
 
         const docs = await modelQuery
 
-        // console.log({ docs: `${docs.length} / ${count}` })
+        console.log({ docs: `${docs.length} / ${count}` })
         return { docs, count }
       } catch (error) {
         throw error

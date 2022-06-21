@@ -171,7 +171,7 @@ const postDte = async pos => {
       posDataToBsale.details.push({
         comment: 'MONTO AFECTO CIGARROS',
         quantity: product.quantity,
-        netUnitValue: product.price - product.batPrice,
+        netUnitValue: (product.price - product.batPrice) / 1.19,
         taxId: '[1]'
       })
     } else {
@@ -184,82 +184,85 @@ const postDte = async pos => {
     }
   }
 
-  // console.log(posDataToBsale)
-  // const response = await BsaleApi.post('documents.json', posDataToBsale)
-  // const dteBsale = response.data
+  console.log(posDataToBsale)
+  const response = await BsaleApi.post('documents.json', posDataToBsale)
+  const dteBsale = response.data
 
-  // return {
-  //   number: dteBsale.number,
-  //   dteType: posDataToBsale.codeSii,
-  //   dteTypeName: siiDteTypesNames[posDataToBsale.codeSii],
-  //   emissionDate: today.toDate(),
-  //   sellerName: pos.sellerName,
-
-  //   items: pos.items,
-
-  //   netAmount: dteBsale.netAmount,
-  //   taxAmount: dteBsale.taxAmount,
-  //   exemptAmount: dteBsale.exemptAmount,
-  //   totalAmount: dteBsale.totalAmount,
-
-  //   pays: pos.pays,
-  //   totalPay: pos.totalPay,
-  //   changeAmount: pos.changeAmount,
-
-  //   ted: dteBsale.ted,
-
-  //   bsaleId: dteBsale.id,
-  //   pdfUrl: dteBsale.urlPdf,
-  //   xmlUrl: dteBsale.urlXml
-  // }
-
-  const response = {
-    number: Math.floor(Math.random() * 1000),
+  const dte = {
+    number: dteBsale.number,
     dteType: posDataToBsale.codeSii,
     dteTypeName: siiDteTypesNames[posDataToBsale.codeSii],
     emissionDate: today.toDate(),
     sellerName: pos.sellerName,
-    client: pos.client,
+    client: pos.client || null,
 
     items: pos.items,
 
-    netAmount: posDataToBsale.details.reduce(
-      (acc, curr) => acc + Math.round(curr.netUnitValue * curr.quantity),
-      0
-    ),
-    taxAmount: posDataToBsale.details.reduce(
-      (acc, curr) =>
-        acc +
-        (curr.taxId == '[1]' ? Math.round(curr.netUnitValue * 0.19) : 0) *
-          curr.quantity,
-      0
-    ),
-    exemptAmount: posDataToBsale.details.reduce(
-      (acc, curr) =>
-        acc +
-        (curr.taxId == '[]' ? Math.round(curr.netUnitValue) : 0) *
-          curr.quantity,
-      0
-    ),
-    totalAmount: pos.items.reduce(
-      (acc, curr) => acc + Math.round(curr.price * curr.quantity),
-      0
-    ),
+    netAmount: dteBsale.netAmount,
+    taxAmount: dteBsale.taxAmount,
+    exemptAmount: dteBsale.exemptAmount,
+    totalAmount: dteBsale.totalAmount,
 
     pays: pos.pays,
     totalPay: pos.totalPay,
     changeAmount: pos.changeAmount,
 
-    ted: '<TED version="1.0">',
+    ted: dteBsale.ted,
 
-    // ted: '<TED version="1.0"><DD><RE>76260131-1</RE><TD>39</TD><F>438531</F><FE>2022-04-13</FE><RR>66666666-6</RR><RSR>sin cliente</RSR><MNT>200</MNT><IT1>CHOCMAN BLACK</IT1><CAF version="1.0"><DA><RE>76260131-1</RE><RS>SERVICIOS DE INGENIERIA BIGVISION SPA</RS><TD>39</TD><RNG><D>400001</D><H>500000</H></RNG><FA>2021-12-24</FA><RSAPK><M>xYXAtfLMacMS5iugzBZDnUvo6hSez8tvtC4+AtAw7/Gz/yt7sBCy2H4iX/fEiedz3G+0VeOIVRiGG42FmIL+nw==</M><E>Aw==</E></RSAPK><IDK>300</IDK></DA><FRMA algoritmo="SHA1withRSA">IS/G1rlcF3n/2nCEVBx7a8pGtxXV5gEYfBAVK4O24WX8wXt09BXCphzPImMFH86UtEbjHUnSKyvHJX/tjueKPQ==</FRMA></CAF><TSTED>2022-04-12T22:41:13</TSTED></DD><FRMT algoritmo="SHA1withRSA">wbmddhePGAHoV02PRbObJSMVQwy4HMoE17cVOqm/9zO+N3I7YA1dKfEoyDU+2RQulzMklJ1cN5EPWFZCZQYa9Q==</FRMT></TED>',
-
-    bsaleId: Math.floor(Math.random() * 1000),
-    pdfUrl: 'https://app2.bsale.cl/view/12271/29e7853a0051.pdf?sfd=99',
-    xmlUrl: 'https://api.bsale.cl/v1/12271/files/29e7853a0051.xml'
+    bsaleId: dteBsale.id,
+    pdfUrl: dteBsale.urlPdf,
+    xmlUrl: dteBsale.urlXml
   }
 
-  return response
+  return dte
+
+  // const response = {
+  //   number: Math.floor(Math.random() * 1000),
+  //   dteType: posDataToBsale.codeSii,
+  //   dteTypeName: siiDteTypesNames[posDataToBsale.codeSii],
+  //   emissionDate: today.toDate(),
+  //   sellerName: pos.sellerName,
+  //   client: pos.client,
+
+  //   items: pos.items,
+
+  //   netAmount: posDataToBsale.details.reduce(
+  //     (acc, curr) => acc + Math.round(curr.netUnitValue * curr.quantity),
+  //     0
+  //   ),
+  //   taxAmount: posDataToBsale.details.reduce(
+  //     (acc, curr) =>
+  //       acc +
+  //       (curr.taxId == '[1]' ? Math.round(curr.netUnitValue * 0.19) : 0) *
+  //         curr.quantity,
+  //     0
+  //   ),
+  //   exemptAmount: posDataToBsale.details.reduce(
+  //     (acc, curr) =>
+  //       acc +
+  //       (curr.taxId == '[]' ? Math.round(curr.netUnitValue) : 0) *
+  //         curr.quantity,
+  //     0
+  //   ),
+  //   totalAmount: pos.items.reduce(
+  //     (acc, curr) => acc + Math.round(curr.price * curr.quantity),
+  //     0
+  //   ),
+
+  //   pays: pos.pays,
+  //   totalPay: pos.totalPay,
+  //   changeAmount: pos.changeAmount,
+
+  //   ted: '<TED version="1.0">',
+
+  //   // ted: '<TED version="1.0"><DD><RE>76260131-1</RE><TD>39</TD><F>438531</F><FE>2022-04-13</FE><RR>66666666-6</RR><RSR>sin cliente</RSR><MNT>200</MNT><IT1>CHOCMAN BLACK</IT1><CAF version="1.0"><DA><RE>76260131-1</RE><RS>SERVICIOS DE INGENIERIA BIGVISION SPA</RS><TD>39</TD><RNG><D>400001</D><H>500000</H></RNG><FA>2021-12-24</FA><RSAPK><M>xYXAtfLMacMS5iugzBZDnUvo6hSez8tvtC4+AtAw7/Gz/yt7sBCy2H4iX/fEiedz3G+0VeOIVRiGG42FmIL+nw==</M><E>Aw==</E></RSAPK><IDK>300</IDK></DA><FRMA algoritmo="SHA1withRSA">IS/G1rlcF3n/2nCEVBx7a8pGtxXV5gEYfBAVK4O24WX8wXt09BXCphzPImMFH86UtEbjHUnSKyvHJX/tjueKPQ==</FRMA></CAF><TSTED>2022-04-12T22:41:13</TSTED></DD><FRMT algoritmo="SHA1withRSA">wbmddhePGAHoV02PRbObJSMVQwy4HMoE17cVOqm/9zO+N3I7YA1dKfEoyDU+2RQulzMklJ1cN5EPWFZCZQYa9Q==</FRMT></TED>',
+
+  //   bsaleId: Math.floor(Math.random() * 1000),
+  //   pdfUrl: 'https://app2.bsale.cl/view/12271/29e7853a0051.pdf?sfd=99',
+  //   xmlUrl: 'https://api.bsale.cl/v1/12271/files/29e7853a0051.xml'
+  // }
+
+  // return response
 }
 
 module.exports = {

@@ -2,13 +2,14 @@ const mapBaseController = service => {
   return {
     getQueryDocs: async (req, res, next) => {
       try {
-        const { query, select, sort, pagination } = req.body
+        const { query, select, sort, pagination, populate } = req.body
 
         const { docs, count } = await service.getQueryDocs(
           query,
           select,
           sort,
-          pagination
+          pagination,
+          populate
         )
 
         res.status(200).send({ docs, count })

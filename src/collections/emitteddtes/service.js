@@ -17,13 +17,18 @@ module.exports = {
   createDoc: async doc => {
     try {
       const dte = await Bsale.postDte(doc)
-      const newDoc = new EmittedDtes(dte)
+      console.log({ dte })
+      let newDoc = new EmittedDtes(dte)
+      console.log({ newDoc })
 
       if (newDoc.client) {
-        await ClientsService.incBalance(newDoc.client, -newDoc.totalAmount)
+        newDoc.client = await ClientsService.incBalance(
+          newDoc.client,
+          -newDoc.totalAmount
+        )
       }
 
-      console.log(newDoc)
+      console.log({ newDoc })
 
       return await newDoc.save()
     } catch (error) {

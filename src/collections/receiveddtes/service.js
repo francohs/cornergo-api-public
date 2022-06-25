@@ -213,7 +213,7 @@ const syncBsaleDtesByDate = async (query, select, sort, pagination) => {
         } else {
           console.log(
             `%s ${newDte.providerName} ${newDte.number} ${newDte.bsaleId}`,
-            chalk.yellow('NO XML')
+            chalk.yellow('SIN XML')
           )
         }
 
@@ -230,93 +230,6 @@ const syncBsaleDtesByDate = async (query, select, sort, pagination) => {
     )
   }
   return dbDtes
-}
-
-const syncBsaleDtesByCount = async () => {
-  try {
-    while (true) {
-      const bsaleDtesCount = await Bsale.count()
-      const dbDtesCount = await ReceivedDtes.countDocuments()
-      console.log(`Sync bsale Dtes: ${dbDtesCount} / ${bsaleDtesCount}`)
-      if (dbDtesCount >= bsaleDtesCount) break
-
-      const bsaleDtes = await Bsale.find(dbDtesCount)
-      const newDtes = []
-
-      for (bsaleDte of bsaleDtes) {
-        const provider = await ProvidersService.findDoc({
-          rut: bsaleDte.clientCode
-        })
-
-        let newDte = insertBsaleData(provider, bsaleDte)
-
-        if (newDte.xmlUrl) {
-          const existsDte = await ReceivedDtes.findOne({
-            bsaleId: newDte.bsaleId
-          })
-
-          if (existsDte && existsDte.xmlUrl) {
-            await CompaniesService.incBsaleOffset()
-            continue
-          }
-
-          const xmlData = await Bsale.getXmlData(newDte.xmlUrl, newDte.number)
-          newDte = await insertXmlData(newDte, xmlData)
-
-          if (existsDte) {
-            await ReceivedDtes.findByIdAndUpdate({ _id: existsDte._id }, newDte)
-            await CompaniesService.incBsaleOffset()
-            continue
-          }
-        }
-        newDtes.push(newDte)
-      }
-      await ReceivedDtes.insertMany(newDtes, { ordered: false })
-    }
-  } catch (error) {
-    console.log({ error })
-    throw error
-  }
-}
-
-const syncBsaleDtesById = async () => {
-  try {
-    const lastDbDte = await ReceivedDtes.find().sort({ bsaleId: -1 }).limit(1)
-    let lastBsaleId = lastDbDte[0] ? lastDbDte[0].bsaleId : 11881
-
-    let idAttempts = 0
-    while (true) {
-      lastBsaleId++
-
-      console.log(await Bsale.count())
-
-      const lastBsaleDte = await Bsale.findOne(lastBsaleId)
-      if (!lastBsaleDte) {
-        if (idAttempts <= 0) {
-          idAttempts++
-          console.log(lastBsaleId, 'not found')
-          continue
-        } else break
-      }
-      idAttempts = 0
-
-      const provider = await ProvidersService.findDoc({
-        rut: lastBsaleDte.clientCode
-      })
-
-      let newDte = insertBsaleData(provider, lastBsaleDte)
-
-      if (newDte.xmlUrl) {
-        const xmlData = await Bsale.getXmlData(newDte.xmlUrl, newDte.number)
-        newDte = await insertXmlData(newDte, xmlData)
-      }
-
-      await ReceivedDtes.create(newDte)
-      console.log({ bsaleDteCreated: lastBsaleId })
-    }
-  } catch (error) {
-    throw error
-  }
 }
 
 const syncBsaleDte = async id => {
@@ -435,10 +348,11 @@ const updateDocsForNewProvider = async newProvider => {
 module.exports = {
   ...ReceivedDtesService,
   syncBsaleDtesByDate,
-  syncBsaleDtesById,
-  syncBsaleDtesByCount,
   syncBsaleDte,
   getDoc,
   updateDoc,
-  updateDocsForNewProvider
+  updateDocsForNewProvider,
+  filterDtesByAdmin: dtes => {
+    return dtes.filter(dte => dte.provider)
+  }
 }

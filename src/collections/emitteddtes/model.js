@@ -11,6 +11,7 @@ const Item = new Schema(
     code: String,
     name: String,
     quantity: Number,
+    cost: Number,
     price: Number,
     subtotal: Number,
     exempt: Boolean
@@ -21,14 +22,14 @@ const Item = new Schema(
 const Pay = new Schema(
   {
     payType: String,
-    payAmount: Number
+    amount: Number
   },
   { _id: false }
 )
 
 const schema = new Schema(
   {
-    number: { type: Number, unique: true },
+    number: Number,
     dteType: Number,
     dteTypeName: String,
     emissionDate: Date,
@@ -48,7 +49,7 @@ const schema = new Schema(
 
     ted: String,
 
-    bsaleId: { type: Number, unique: true },
+    bsaleId: Number,
     pdfUrl: String,
     xmlUrl: String
   },

@@ -2,6 +2,9 @@ const EmittedDtes = require('./model')
 const { mapBaseService } = require('../../base/service')
 const Bsale = require('../../apis/bsale')
 const ClientsService = require('../clients/service')
+const ProductsService = require('../products/service')
+const SalesService = require('../sales/service')
+const SII = require('../../tools/sii')
 
 module.exports = {
   ...mapBaseService(EmittedDtes),
@@ -14,12 +17,87 @@ module.exports = {
     }
   },
 
-  createDoc: async doc => {
+  createDoc: async pos => {
     try {
-      const dte = await Bsale.postDte(doc)
-      console.log({ dte })
+      let dte
+
+      console.log(pos)
+
+      if (pos.client && pos.client.dteType == 'Interno') {
+        dte = {
+          number: null,
+          dteType: SII.dteTypeCodes[pos.dteType],
+          dteTypeName: pos.dteType,
+          emissionDate: new Date(),
+          sellerName: pos.sellerName,
+          client: pos.client || null,
+
+          items: pos.items,
+
+          netAmount: pos.items.reduce(
+            (acc, curr) =>
+              acc + Math.round((curr.price / 1.19) * curr.quantity),
+            0
+          ),
+          taxAmount: pos.items.reduce(
+            (acc, curr) =>
+              acc +
+              (curr.exempt ? Math.round((curr.price / 1.19) * 0.19) : 0) *
+                curr.quantity,
+            0
+          ),
+          exemptAmount: pos.items.reduce(
+            (acc, curr) =>
+              acc +
+              (curr.exempt ? Math.round(curr.price / 1.19) : 0) * curr.quantity,
+            0
+          ),
+          totalAmount: pos.items.reduce(
+            (acc, curr) => acc + Math.round(curr.price * curr.quantity),
+            0
+          ),
+
+          pays: pos.pays,
+          totalPay: pos.totalPay,
+          changeAmount: pos.changeAmount,
+
+          ted: null,
+
+          bsaleId: null,
+          pdfUrl: null,
+          xmlUrl: null
+        }
+      } else {
+        const dteBsale = await Bsale.postDte(pos)
+
+        dte = {
+          number: dteBsale.number,
+          dteType: SII.dteTypeCodes[pos.dteType],
+          dteTypeName: pos.dteType,
+          emissionDate: new Date(),
+          sellerName: pos.sellerName,
+          client: pos.client || null,
+
+          items: pos.items,
+
+          netAmount: dteBsale.netAmount,
+          taxAmount: dteBsale.taxAmount,
+          exemptAmount: dteBsale.exemptAmount,
+          totalAmount: dteBsale.totalAmount,
+
+          pays: pos.pays,
+          totalPay: pos.totalPay,
+          changeAmount: pos.changeAmount,
+
+          ted: dteBsale.ted,
+
+          bsaleId: dteBsale.id,
+          pdfUrl: dteBsale.urlPdf,
+          xmlUrl: dteBsale.urlXml
+        }
+      }
+
       let newDoc = new EmittedDtes(dte)
-      console.log({ newDoc })
 
       if (newDoc.client) {
         newDoc.client = await ClientsService.incBalance(
@@ -28,7 +106,25 @@ module.exports = {
         )
       }
 
-      console.log({ newDoc })
+      for (item of newDoc.items) {
+        ProductsService.addSale(item)
+
+        const total = Math.round(item.price * item.quantity)
+        const margin = total - item.cost * item.quantity
+
+        if (pos.client && pos.client.dteType != 'Interno') {
+          SalesService.createDoc({
+            product: item.product,
+            code: item.code,
+            name: item.name,
+            quantity: item.quantity,
+            cost: item.cost,
+            price: item.price,
+            total,
+            margin
+          })
+        }
+      }
 
       return await newDoc.save()
     } catch (error) {

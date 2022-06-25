@@ -2,6 +2,7 @@ const axios = require('axios')
 const moment = require('moment')
 const { XMLParser } = require('fast-xml-parser')
 const xmlParser = new XMLParser()
+const SII = require('../tools/sii')
 
 const { BSALE_TOKEN } = process.env
 
@@ -11,16 +12,6 @@ BsaleApi.defaults.headers.common['access_token'] = BSALE_TOKEN
 BsaleApi.defaults.headers.common['Accept'] = 'application/json'
 BsaleApi.defaults.headers.common['Content-Type'] = 'application/json'
 const CompaniesService = require('../collections/companies/service')
-
-const siiDteTypes = {
-  Boleta: 39,
-  'Boleta Exenta': 41
-}
-
-const siiDteTypesNames = {
-  39: 'Boleta Electronica',
-  41: 'Boleta Exenta Electronica'
-}
 
 const bsalePayTypes = {
   Efectivo: 1,
@@ -125,40 +116,21 @@ const getXmlData = async (xmlUrl, number) => {
 }
 
 const postDte = async pos => {
-  const today = moment()
-  const unixToday = today.unix()
+  const unixDate = moment(moment().format('YYYY-MM-DD')).unix()
 
   const posDataToBsale = {
-    codeSii: siiDteTypes[pos.dteType],
-    emissionDate: unixToday,
-    expirationDate: unixToday,
+    codeSii: SII.dteTypeCodes[pos.dteType],
+    emissionDate: unixDate,
+    expirationDate: unixDate,
     officeId: 1,
     declareSii: 1,
     details: [],
     payments: pos.pays.map(pay => ({
       paymentTypeId: bsalePayTypes[pay.payType],
-      amount: pay.payAmount,
-      recordDate: unixToday
+      amount: pay.amount,
+      recordDate: unixDate
     }))
   }
-
-  // let nAffects = 0
-  // let nExcepts = 0
-
-  // for (product of pos.items) {
-  //   posDataToBsale.details.push({
-  //     comment: product.name,
-  //     quantity: product.quantity,
-  //     netUnitValue: product.isExempt ? product.price : product.price / 1.19,
-  //     taxId: product.isExempt ? '[]' : '[1]'
-  //   })
-  //   if (product.isExempt) nExcepts++
-  //   else nAffects++
-  // }
-
-  // if (nAffects == 0 && nExcepts > 0) {
-  //   posDataToBsale.codeSii = siiDteTypes['Boleta Exenta']
-  // }
 
   for (product of pos.items) {
     if (product.isExempt) {
@@ -184,37 +156,8 @@ const postDte = async pos => {
     }
   }
 
-  console.log(posDataToBsale)
   const response = await BsaleApi.post('documents.json', posDataToBsale)
-  const dteBsale = response.data
-
-  const dte = {
-    number: dteBsale.number,
-    dteType: posDataToBsale.codeSii,
-    dteTypeName: siiDteTypesNames[posDataToBsale.codeSii],
-    emissionDate: today.toDate(),
-    sellerName: pos.sellerName,
-    client: pos.client || null,
-
-    items: pos.items,
-
-    netAmount: dteBsale.netAmount,
-    taxAmount: dteBsale.taxAmount,
-    exemptAmount: dteBsale.exemptAmount,
-    totalAmount: dteBsale.totalAmount,
-
-    pays: pos.pays,
-    totalPay: pos.totalPay,
-    changeAmount: pos.changeAmount,
-
-    ted: dteBsale.ted,
-
-    bsaleId: dteBsale.id,
-    pdfUrl: dteBsale.urlPdf,
-    xmlUrl: dteBsale.urlXml
-  }
-
-  return dte
+  return response.data
 
   // const response = {
   //   number: Math.floor(Math.random() * 1000),

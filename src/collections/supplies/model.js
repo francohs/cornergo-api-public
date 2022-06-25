@@ -29,12 +29,11 @@ const schema = new Schema(
     lastOrdered: { type: QuantityAndDate, default: () => ({}) },
     lastReceived: { type: QuantityAndDate, default: () => ({}) },
     shippingCost: { type: Number, default: 0 },
-    // autoShippingCost: { type: Boolean, default: true },
-    cost: { type: Number, default: 1000 }, //separate cost and productCost
+    cost: { type: Number, default: 1000 },
     autoCost: { type: Boolean, default: true },
     netAmount: { type: Number },
     taxCode: { type: Number },
-    isExempt: { type: Boolean, default: false },
+    exempt: { type: Boolean, default: false },
     active: { type: Boolean, default: true }
   },
   { timestamps: true }

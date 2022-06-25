@@ -97,5 +97,16 @@ module.exports = {
     } catch (error) {
       throw error
     }
+  },
+
+  addSale: async item => {
+    try {
+      await Products.findByIdAndUpdate(item.product, {
+        $inc: { stock: -item.quantity, totalSales: item.quantity },
+        $set: { lastSale: new Date() }
+      })
+    } catch (error) {
+      throw error
+    }
   }
 }

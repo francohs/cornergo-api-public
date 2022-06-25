@@ -1,11 +1,21 @@
+const dteTypeCodes = {
+  'Factura Electronica': 33,
+  'Factura Exenta Electronica': 34,
+  'Boleta Electronica': 39,
+  'Boleta Exenta Electronica': 41,
+  'Guia de Despacho': 52,
+  'Nota de Debito': 56,
+  'Nota de Credito': 61
+}
+
 const dteTypeNames = {
-  33: 'Factura',
-  34: 'Factura exenta',
-  39: 'Boleta',
-  41: 'Boleta exenta',
-  52: 'Guía de despacho',
-  56: 'Nota de débito',
-  61: 'Nota de cédito'
+  33: 'Factura Electronica',
+  34: 'Factura Exenta Electronica',
+  39: 'Boleta Electronica',
+  41: 'Boleta Exenta Electronica',
+  52: 'Guia de Despacho',
+  56: 'Nota de Debito',
+  61: 'Nota de Credito'
 }
 
 const taxes = {
@@ -19,10 +29,12 @@ const taxes = {
   271: { rate: 18, name: 'AZUCAR ALTA' }
 }
 
-const paymentMethods = [null, 'Contado', 'Crédito', 'Sin Costo']
+const paymentMethods = [null, 'Contado', 'Credito', 'Sin Costo']
 
 module.exports = {
+  dteTypeCodes,
   dteTypeNames,
+
   taxes,
   paymentMethods
 }

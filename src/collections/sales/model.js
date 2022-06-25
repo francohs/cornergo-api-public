@@ -6,17 +6,16 @@ const modelName = 'sales'
 
 const schema = new Schema(
   {
-    productId: ObjectId,
+    product: ObjectId,
     code: String,
     name: String,
     quantity: Number,
     cost: Number,
     price: Number,
     total: Number,
-    margin: Number,
-    timestamp: Date
+    margin: Number
   },
-  { timestamps: false }
+  { timestamps: { createdAt: true, updatedAt: false } }
 )
 
 module.exports = mongoose.model(modelName, schema, modelName)

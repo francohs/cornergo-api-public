@@ -5,7 +5,7 @@ const modelName = 'providers'
 
 const schema = new Schema(
   {
-    rut: { type: String, required: true, unique: true },
+    rut: { type: String, required: true },
     name: { type: String, required: true, uppercase: true },
     alias: { type: String, required: true, unique: true, uppercase: true },
     payMethod: { type: String, default: 'Efectivo' },

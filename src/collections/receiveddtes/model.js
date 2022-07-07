@@ -20,7 +20,7 @@ const Item = new Schema(
     taxCode: Number,
     taxRate: Number,
     taxAmount: Number,
-    isExempt: Boolean,
+    exempt: Boolean,
     subtotal: Number
   },
   { _id: false }

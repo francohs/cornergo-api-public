@@ -21,8 +21,6 @@ module.exports = {
     try {
       let dte
 
-      console.log(pos)
-
       if (pos.client && pos.client.dteType == 'Interno') {
         dte = {
           number: null,

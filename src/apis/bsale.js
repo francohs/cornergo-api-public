@@ -133,7 +133,7 @@ const postDte = async pos => {
   }
 
   for (product of pos.items) {
-    if (product.isExempt) {
+    if (product.exempt) {
       posDataToBsale.details.push({
         comment: product.name,
         quantity: product.quantity,
@@ -155,6 +155,8 @@ const postDte = async pos => {
       })
     }
   }
+
+  console.log(posDataToBsale)
 
   const response = await BsaleApi.post('documents.json', posDataToBsale)
   return response.data

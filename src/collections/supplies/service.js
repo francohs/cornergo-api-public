@@ -16,7 +16,7 @@ const createSupplyByItem = async (providerId, provierAlias, item) => {
       taxCode: item.taxCode,
       taxRate: item.taxRate,
       discountRate: item.discountRate,
-      isExempt: item.isExempt,
+      exempt: item.exempt,
       lastReceive: { quantity: item.quantity, date: Date.now }
     })
   } catch (error) {

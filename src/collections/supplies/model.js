@@ -16,6 +16,7 @@ const schema = new Schema(
   {
     provider: { type: ObjectId, ref: 'providers' },
     providerAlias: { type: String },
+    providerRut: { type: String },
     product: { type: ObjectId, ref: 'products' },
     productCode: { type: String },
     sku: { type: String },

@@ -18,8 +18,8 @@ const mapBaseService = Model => {
 
           if (date && date.value) {
             $query[date.field] = {
-              $gte: date.value + 'T00:00:00.000Z',
-              $lt: date.value + 'T23:59:59.999Z'
+              $gte: moment(date.value).startOf('day').toDate(),
+              $lte: moment(date.value).endOf('day').toDate()
             }
           }
 

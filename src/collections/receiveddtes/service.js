@@ -112,36 +112,34 @@ const insertXmlData = async (dte, xmlData) => {
     } else {
       newItem.sku = Item.NmbItem
     }
-    console.time('getDistinctAliasByRut')
-    const distinctAlias = await ProvidersService.getDistinctAliasByRut(
-      dte.providerRut
-    )
-    console.timeEnd('getDistinctAliasByRut')
 
-    console.time('SuppliesService.findDoc')
-    let supply = await SuppliesService.findDoc({
-      providerAlias: { $in: distinctAlias },
-      sku: newItem.sku
-    })
-    console.timeEnd('SuppliesService.findDoc')
+    dte.items.push(newItem)
+  }
+
+  const skus = dte.items.reduce((acc, curr) => [...acc, curr.sku], [])
+  const matchedSupplies = await SuppliesService.findDocs({
+    providerRut: dte.providerRut,
+    sku: { $in: skus }
+  })
+
+  for (item of dte.items) {
+    let supply = await matchedSupplies.find(s => s.sku == item.sku)
 
     if (!supply) {
       supply = await SuppliesService.createSupplyByItem(
         dte.provider,
         dte.providerAlias,
-        newItem
+        item
       )
-    } else if (newItem.code) {
-      supply.code = newItem.code
+    } else if (item.code) {
+      supply.code = item.code
       supply.save()
     } // provisorio
 
-    newItem.supply = supply._id
+    item.supply = supply._id
     if (supply.providerAlias) {
       itemsDistinctAlias.push(supply.providerAlias)
     }
-
-    dte.items.push(newItem)
   }
 
   dte.providerAlias = Statistic.getMode(itemsDistinctAlias)

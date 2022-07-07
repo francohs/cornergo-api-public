@@ -1,5 +1,5 @@
 {
-  "name": "cornergo-v5-api",
+  "name": "cornergo-api",
   "version": "1.0.0",
   "main": "src/index.ts",
   "license": "MIT",

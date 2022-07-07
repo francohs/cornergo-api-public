@@ -117,6 +117,14 @@ const mapBaseService = Model => {
       }
     },
 
+    findDocs: async equal => {
+      try {
+        return await Model.find(equal)
+      } catch (error) {
+        throw error
+      }
+    },
+
     createDoc: async doc => {
       try {
         const newDoc = new Model(doc)

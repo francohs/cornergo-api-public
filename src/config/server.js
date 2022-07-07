@@ -1,19 +1,19 @@
 const http = require('http')
 const chalk = require('chalk')
 
-const { SERVER_HOST, SERVER_PORT } = process.env
+const { SERVER_HOST } = process.env
+
+const PORT = process.env.PORT || 3015
 
 module.exports = {
   listen: app => {
     const server = http.createServer(app)
 
-    server.listen(
-      SERVER_HOST == 'heroku' ? process.env.PORT : SERVER_PORT,
-      () =>
-        console.log(
-          `%s [EXPRESS] [${SERVER_HOST}:${SERVER_PORT}]`,
-          chalk.blue('CONNECTED')
-        )
+    server.listen(PORT, () =>
+      console.log(
+        `%s [EXPRESS] [${SERVER_HOST}:${PORT}]`,
+        chalk.blue('CONNECTED')
+      )
     )
   }
 }

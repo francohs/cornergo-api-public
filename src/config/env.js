@@ -8,7 +8,7 @@ module.exports = {
       DB_USER: str(),
       DB_PASS: str(),
       DB_NAME: str(),
-      SERVER_PORT: port()
+      PORT: port()
     })
   }
 }

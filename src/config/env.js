@@ -7,8 +7,7 @@ module.exports = {
     cleanEnv(process.env, {
       DB_USER: str(),
       DB_PASS: str(),
-      DB_NAME: str(),
-      PORT: port()
+      DB_NAME: str()
     })
   }
 }

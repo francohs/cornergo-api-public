@@ -13,11 +13,12 @@ const chalk = require('chalk')
 const ReceivedDtesService = mapBaseService(ReceivedDtes)
 
 const insertBsaleData = (provider, bsaleDte) => {
-  const emissionDate = moment
-    .unix(bsaleDte.emissionDate)
-    .add(1, 'day')
-    .startOf('day')
-    .toDate()
+  const emissionDate = new Date(
+    moment.unix(bsaleDte.emissionDate).add(4, 'hours').format('YYYY-MM-DD') +
+      'T04:00:00.000Z'
+  )
+
+  console.log(emissionDate)
 
   const dte = {
     number: bsaleDte.number,
@@ -155,7 +156,6 @@ const syncBsaleDtesByDate = async (query, select, sort, pagination) => {
     sort,
     pagination
   )
-  console.time('sync dtes')
   console.log('Sync DTEs:', `${dbDtes.count} / ${bsaleDtes.length}`)
 
   const bsaleDtesWithXml = bsaleDtes.filter(dte => dte.urlXml)
@@ -183,16 +183,12 @@ const syncBsaleDtesByDate = async (query, select, sort, pagination) => {
             existsDte.pdfUrl = bsaleDte.urlPdf
             existsDte.xmlUrl = bsaleDte.urlXml
 
-            // console.time('getXmlData')
             const xmlData = await Bsale.getXmlData(
               existsDte.xmlUrl,
               existsDte.number
             )
-            // console.timeEnd('getXmlData')
 
-            // console.time('insertXmlData')
             existsDte = await insertXmlData(existsDte, xmlData)
-            // console.timeEnd('insertXmlData')
 
             await ReceivedDtes.findByIdAndUpdate(
               { _id: existsDte._id },
@@ -214,13 +210,9 @@ const syncBsaleDtesByDate = async (query, select, sort, pagination) => {
         let newDte = insertBsaleData(provider, bsaleDte)
 
         if (newDte.xmlUrl) {
-          console.time('getXmlData')
           const xmlData = await Bsale.getXmlData(newDte.xmlUrl, newDte.number)
-          console.timeEnd('getXmlData')
 
-          console.time('insertXmlData')
           newDte = await insertXmlData(newDte, xmlData)
-          console.timeEnd('insertXmlData')
 
           console.log(
             `%s ${newDte.providerName} ${newDte.number} ${newDte.bsaleId}`,
@@ -237,8 +229,6 @@ const syncBsaleDtesByDate = async (query, select, sort, pagination) => {
       }
     }
     await ReceivedDtes.insertMany(newDtes, { ordered: false })
-
-    console.timeEnd('sync dtes')
 
     return await ReceivedDtesService.getQueryDocs(
       query,

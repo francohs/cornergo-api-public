@@ -10,6 +10,7 @@ routes.post('/query', Controller.getQueryDocs)
 // routes.post('/:id/receive', Controller.receiveDte)
 routes.post('/', Controller.createDoc)
 routes.patch('/:id', Controller.updateDoc)
+routes.put('/:id', Controller.replaceDoc)
 routes.delete('/:id', Controller.deleteDoc)
 
 module.exports = routes

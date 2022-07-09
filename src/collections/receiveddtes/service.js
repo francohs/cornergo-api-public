@@ -287,8 +287,10 @@ const getDoc = async id => {
   }
 }
 
-const updateDoc = async (id, doc) => {
+const replaceDoc = async (id, doc) => {
   doc.receptionDate = new Date()
+
+  console.log({ doc })
 
   try {
     for (item of doc.items) {
@@ -358,7 +360,7 @@ module.exports = {
   syncBsaleDtesByDate,
   syncBsaleDte,
   getDoc,
-  updateDoc,
+  replaceDoc,
   updateDocsForNewProvider,
   filterDtesByAdmin: dtes => {
     return dtes.filter(dte => dte.provider)

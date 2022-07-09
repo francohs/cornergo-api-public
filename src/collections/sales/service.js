@@ -24,7 +24,7 @@ const getProductSales = async (code, range) => {
     {
       $match: {
         code,
-        timestamp: rangeDate
+        createdAt: rangeDate
       }
     },
     {
@@ -41,13 +41,12 @@ const getProductSales = async (code, range) => {
 }
 
 async function getProductsSales(codes, range) {
-  const startWeek = moment
-    .utc('2020-11-30')
+  const startWeek = moment('2020-11-30')
     .subtract(8, 'days')
     .startOf('day')
     .toDate()
 
-  const targetMonth = moment.utc('2020-12-15').subtract(1, 'months')
+  const targetMonth = moment('2020-12-15').subtract(1, 'months')
   const startMonth = targetMonth.startOf('month').toDate()
   const endMonth = targetMonth.endOf('month').toDate()
 
@@ -55,7 +54,7 @@ async function getProductsSales(codes, range) {
     {
       $match: {
         code: { $in: codes },
-        timestamp: {
+        createdAt: {
           $gte: range == 'month' ? startMonth : startWeek,
           $lte: endMonth
         }
@@ -86,14 +85,14 @@ async function getProductsSalesAvg(codes) {
     {
       $match: {
         code: { $in: codes },
-        timestamp: { $gte: startMonth, $lte: endMonth }
+        createdAt: { $gte: startMonth, $lte: endMonth }
       }
     },
     {
       $group: {
         _id: {
           code: '$code',
-          week: { $dateToString: { format: '%Y-%m-%V', date: '$timestamp' } }
+          week: { $dateToString: { format: '%Y-%m-%V', date: '$createdAt' } }
         },
         quantity: { $sum: '$quantity' }
       }
@@ -123,12 +122,12 @@ async function getWeekSaleMode(code) {
     {
       $match: {
         code,
-        timestamp: { $gte: startMonth, $lte: endMonth }
+        createdAt: { $gte: startMonth, $lte: endMonth }
       }
     },
     {
       $group: {
-        _id: { $dateToString: { format: '%Y-%m-%V', date: '$timestamp' } },
+        _id: { $dateToString: { format: '%Y-%m-%V', date: '$createdAt' } },
         totalSale: { $sum: '$total' },
         totalMArgin: { $sum: '$margin' },
         totalQuantity: { $sum: '$quantity' }

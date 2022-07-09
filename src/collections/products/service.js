@@ -42,7 +42,6 @@ const getInventory = async providerAlias => {
     const codes = products.reduce((p, c) => [...p, c.code], [])
     const weekSales = await SalesService.getProductsSales(codes, 'week')
     const weekSalesAvg = await SalesService.getProductsSalesAvg(codes)
-
     const checkStock = []
 
     for (let product of products) {
@@ -60,11 +59,14 @@ const getInventory = async providerAlias => {
       if (!weekSale || product.stock < 0) {
         const lastStockUpdate = moment(product.lastStockUpdate)
         const diff = lastStockUpdate.diff(moment.now(), 'days')
-        if (!product.lastStockUpdate || diff > 3) {
+
+        if (!product.lastStockUpdate || diff < -3) {
           checkStock.push(product)
         }
       }
     }
+
+    console.log(checkStock)
 
     return checkStock
   } catch (error) {

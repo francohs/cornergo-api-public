@@ -4,7 +4,7 @@ const { SECRET_TOKEN } = process.env
 // const expiresIn = 30 * 24 * 60 * 60
 
 const createToken = data => {
-  return sign({ _id: data._id }, SECRET_TOKEN, { expiresIn: '2 days' })
+  return sign({ _id: data._id }, SECRET_TOKEN, { expiresIn: '15 days' })
 }
 
 const decodeToken = token => {

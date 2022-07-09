@@ -7,13 +7,13 @@ const login = async (req, res, next) => {
     const { username, password } = req.body
 
     const user = await UserService.getUserWithPassword(username)
-    if (!user) return next(new Error('NotFoundException'))
+    if (!user) return next(new Error('NotFound'))
 
     const isPasswordMatch = await BcryptTool.comparePassword(
       password,
       user.password
     )
-    if (!isPasswordMatch) return next(new Error('IncorrectPasswordException'))
+    if (!isPasswordMatch) return next(new Error('IncorrectPassword'))
 
     const token = AuthTool.createToken(user)
 

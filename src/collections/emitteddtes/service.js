@@ -5,6 +5,7 @@ const ClientsService = require('../clients/service')
 const ProductsService = require('../products/service')
 const SalesService = require('../sales/service')
 const SII = require('../../tools/sii')
+const moment = require('moment')
 
 module.exports = {
   ...mapBaseService(EmittedDtes),
@@ -125,6 +126,47 @@ module.exports = {
       }
 
       return await newDoc.save()
+    } catch (error) {
+      throw error
+    }
+  },
+
+  getPayAmounts: async date => {
+    try {
+      const query = {
+        emissionDate: {
+          $gte: date + 'T04:00:00.000Z',
+          $lte:
+            moment(date).add(1, 'day').format('YYYY-MM-DD') + 'T03:59:59.999Z'
+        }
+      }
+
+      const emittedDtes = await EmittedDtes.find()
+
+      console.log(query)
+
+      console.log('Cantidad de Documentos:', emittedDtes.length)
+
+      const payAmounts = {
+        Efectivo: 0,
+        'Tarjeta de Debito': 0,
+        'Tarjeta de Credito': 0,
+        Transferencia: 0,
+        'Credito Cliente': 0
+      }
+
+      // emittedDtes.forEach(dte => console.log(dte.emissionDate))
+
+      emittedDtes.forEach(dte => {
+        dte.pays.forEach(pay => {
+          payAmounts[pay.payType] += pay.amount
+        })
+      })
+
+      payAmounts['Cantidad de Documentos'] = emittedDtes.length
+
+      console.log(payAmounts)
+      return payAmounts
     } catch (error) {
       throw error
     }

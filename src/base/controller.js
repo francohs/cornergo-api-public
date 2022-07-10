@@ -33,10 +33,6 @@ const mapBaseController = service => {
         const id = req.params.id
         const doc = await service.getDoc(id)
 
-        // if (!doc) {
-        //   return next(new Error('NotFoundException'))
-        // }
-
         res.status(200).send({ doc })
       } catch (error) {
         next(error)
@@ -87,6 +83,32 @@ const mapBaseController = service => {
         const docReplaced = await service.replaceDoc(id, doc)
 
         res.status(200).send({ doc: docReplaced })
+      } catch (error) {
+        next(error)
+      }
+    },
+
+    addItem: async (req, res, next) => {
+      try {
+        const id = req.params.id
+        const { itemsName, item } = req.body
+
+        const updatedDoc = await service.addItem(id, itemsName, item)
+
+        res.status(200).send({ doc: updatedDoc })
+      } catch (error) {
+        next(error)
+      }
+    },
+
+    removeItem: async (req, res, next) => {
+      try {
+        const id = req.params.id
+        const { itemsName, itemId } = req.body
+
+        const updatedDoc = await service.removeItem(id, itemsName, itemId)
+
+        res.status(200).send({ doc: updatedDoc })
       } catch (error) {
         next(error)
       }

@@ -165,6 +165,34 @@ const mapBaseService = Model => {
       }
     },
 
+    addItem: async (docId, itemsName, item) => {
+      try {
+        return await Model.findByIdAndUpdate(
+          docId,
+          {
+            $push: { [itemsName]: item }
+          },
+          { new: true }
+        )
+      } catch (error) {
+        throw error
+      }
+    },
+
+    removeItem: async (docId, itemsName, itemId) => {
+      try {
+        return await Model.findByIdAndUpdate(
+          docId,
+          {
+            $pull: { [itemsName]: { _id: itemId } }
+          },
+          { new: true }
+        )
+      } catch (error) {
+        throw error
+      }
+    },
+
     deleteDoc: async id => {
       try {
         await Model.findByIdAndDelete(id)

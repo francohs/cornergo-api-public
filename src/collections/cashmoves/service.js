@@ -1,21 +1,24 @@
-const Model = require('./model')
+const CashMoves = require('./model')
 const { mapBaseService } = require('../../base/service')
 
-const getDocs = async () => {
-  try {
-    const lastOpenCashMoves = await Model.findOne({
-      moveType: 'Inicio de Caja'
-    }).sort({ createdAt: -1 })
-
-    return await Model.find({
-      createdAt: { $gte: lastOpenCashMoves.createdAt }
-    })
-  } catch (error) {
-    throw error
-  }
-}
-
 module.exports = {
-  ...mapBaseService(Model),
-  getDocs
+  ...mapBaseService(CashMoves),
+
+  getLast: async () => {
+    try {
+      return await CashMoves.findOne().sort({ createdAt: -1 }).populate('user')
+    } catch (error) {
+      throw error
+    }
+  },
+
+  replaceDoc: async (id, doc) => {
+    try {
+      return await CashMoves.findByIdAndUpdate(id, doc, { new: true }).populate(
+        'user'
+      )
+    } catch (error) {
+      throw error
+    }
+  }
 }

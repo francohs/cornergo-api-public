@@ -141,32 +141,46 @@ module.exports = {
         }
       }
 
-      const emittedDtes = await EmittedDtes.find()
+      const emittedDtes = await EmittedDtes.find(query)
 
       console.log(query)
 
-      console.log('Cantidad de Documentos:', emittedDtes.length)
-
-      const payAmounts = {
+      const amounts = {
         Efectivo: 0,
         'Tarjeta de Debito': 0,
         'Tarjeta de Credito': 0,
         Transferencia: 0,
-        'Credito Cliente': 0
+        'Credito Cliente': 0,
+        change: 0,
+        total: 0
       }
 
       // emittedDtes.forEach(dte => console.log(dte.emissionDate))
 
       emittedDtes.forEach(dte => {
         dte.pays.forEach(pay => {
-          payAmounts[pay.payType] += pay.amount
+          amounts[pay.payType] += pay.amount
         })
+        amounts.change += dte.changeAmount
+        amounts.total += dte.totalAmount
       })
 
-      payAmounts['Cantidad de Documentos'] = emittedDtes.length
+      amounts.count = emittedDtes.length
 
-      console.log(payAmounts)
-      return payAmounts
+      const response = {
+        count: amounts.count,
+        cash: amounts['Efectivo'],
+        debit: amounts['Tarjeta de Debito'],
+        credit: amounts['Tarjeta de Credito'],
+        transfer: amounts['Tarjeta de Credito'],
+        clientCredit: amounts['Credito Cliente'],
+        change: amounts.change,
+        total: amounts.total
+      }
+
+      console.log(response)
+
+      return response
     } catch (error) {
       throw error
     }

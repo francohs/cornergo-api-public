@@ -81,6 +81,16 @@ module.exports = {
   getProductWithSales,
   getInventory,
 
+  findDoc: async equal => {
+    try {
+      return await Products.findOne(equal).select(
+        'code name stock price exempt cost batPrice'
+      )
+    } catch (error) {
+      throw error
+    }
+  },
+
   updateDoc: async (user, store, id, mod) => {
     try {
       const field = Object.keys(mod)[0]

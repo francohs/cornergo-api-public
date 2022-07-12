@@ -1,5 +1,5 @@
 const Providers = require('./model')
-const ReceivedDtesService = require('../receiveddtes/model')
+// const { updateDocsForNewProvider } = require('../receiveddtes/service')
 const { mapBaseService } = require('../../base/service')
 // const moment = require('moment')
 // moment.locale('es')
@@ -8,7 +8,8 @@ const createDoc = async doc => {
   try {
     const newProvider = new Providers(doc)
 
-    await ReceivedDtesService.updateDocsForNewProvider(newProvider)
+    // await updateDocsForNewProvider(newProvider)
+    // recibeddtes da error por importar en circulo
 
     return await newProvider.save()
   } catch (error) {

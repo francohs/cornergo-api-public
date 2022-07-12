@@ -99,7 +99,11 @@ const getXmlData = async (xmlUrl, number) => {
           })
         : null,
       NmbItem: Item.NmbItem ? Item.NmbItem.toUpperCase() : null,
-      QtyItem: Item.QtyItem ? parseInt(Item.QtyItem) : null,
+      QtyItem: Item.QtyItem
+        ? Number.isInteger(parseFloat(Item.QtyItem))
+          ? parseInt(Item.QtyItem)
+          : parseFloat(Item.QtyItem)
+        : 1,
       UnmdItem: Item.UnmdItem ? Item.UnmdItem.toString().toUpperCase() : null,
       PrcItem: Item.PrcItem ? parseInt(Item.PrcItem) : null,
       DescuentoPct: Item.DescuentoPct ? parseFloat(Item.DescuentoPct) : null,

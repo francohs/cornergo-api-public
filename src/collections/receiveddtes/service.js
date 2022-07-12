@@ -290,7 +290,7 @@ const getDoc = async id => {
 const replaceDoc = async (id, doc) => {
   doc.receptionDate = new Date()
 
-  console.log({ doc })
+  // console.log({ doc })
 
   try {
     for (item of doc.items) {
@@ -335,11 +335,11 @@ const replaceDoc = async (id, doc) => {
 
         // supply.product = product._id
         supply.product = product
-        await ProductsService.updateDoc(product._id, product)
+        await ProductsService.replaceDoc(product._id, product)
       }
       // item.supply = supply._id
       item.supply = supply
-      await SuppliesService.updateDoc(supply._id, supply)
+      await SuppliesService.replaceDoc(supply._id, supply)
     }
     await ReceivedDtes.findByIdAndUpdate(id, doc, { new: true })
     return await getDoc(id)

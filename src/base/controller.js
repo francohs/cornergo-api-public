@@ -80,9 +80,9 @@ const mapBaseController = service => {
         const id = req.params.id
         const doc = req.body.doc
 
-        const docReplaced = await service.replaceDoc(id, doc)
+        const replacedDoc = await service.replaceDoc(id, doc)
 
-        res.status(200).send({ doc: docReplaced })
+        res.status(200).send({ doc: replacedDoc })
       } catch (error) {
         next(error)
       }

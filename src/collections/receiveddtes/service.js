@@ -150,12 +150,7 @@ const insertXmlData = async (dte, xmlData) => {
 
 const syncBsaleDtesByDate = async (query, select, sort, pagination) => {
   const bsaleDtes = await Bsale.findByDate(query.date.value)
-  const dbDtes = await ReceivedDtesService.getQueryDocs(
-    query,
-    undefined,
-    sort,
-    pagination
-  )
+  const dbDtes = await ReceivedDtesService.getQueryDocs(query)
   console.log('Sync DTEs:', `${dbDtes.count} / ${bsaleDtes.length}`)
 
   const bsaleDtesWithXml = bsaleDtes.filter(dte => dte.urlXml)
@@ -232,7 +227,7 @@ const syncBsaleDtesByDate = async (query, select, sort, pagination) => {
 
     return await ReceivedDtesService.getQueryDocs(
       query,
-      undefined,
+      select,
       sort,
       pagination
     )

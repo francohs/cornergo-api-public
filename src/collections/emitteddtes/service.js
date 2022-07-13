@@ -131,13 +131,12 @@ module.exports = {
     }
   },
 
-  getPayAmounts: async date => {
+  getPayAmounts: async dates => {
     try {
       const query = {
         emissionDate: {
-          $gte: date + 'T04:00:00.000Z',
-          $lte:
-            moment(date).add(1, 'day').format('YYYY-MM-DD') + 'T03:59:59.999Z'
+          $gte: dates.openDate,
+          $lte: dates.closeDate
         }
       }
 

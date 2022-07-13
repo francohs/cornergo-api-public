@@ -6,9 +6,9 @@ module.exports = {
 
   getPayAmounts: async (req, res, next) => {
     try {
-      const date = req.query.date
-      console.log({ date })
-      const response = await service.getPayAmounts(date)
+      const dates = req.query.dates
+      console.log({ dates })
+      const response = await service.getPayAmounts(dates)
 
       res.status(200).send(response)
     } catch (error) {

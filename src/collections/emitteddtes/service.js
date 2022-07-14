@@ -168,12 +168,11 @@ module.exports = {
 
       const response = {
         count: amounts.count,
-        cash: amounts['Efectivo'],
+        cash: amounts['Efectivo'] - amounts.change,
         debit: amounts['Tarjeta de Debito'],
         credit: amounts['Tarjeta de Credito'],
         transfer: amounts['Tarjeta de Credito'],
         clientCredit: amounts['Credito Cliente'],
-        change: amounts.change,
         total: amounts.total
       }
 

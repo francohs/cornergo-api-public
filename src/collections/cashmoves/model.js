@@ -23,7 +23,6 @@ const schema = new Schema(
     credit: { type: Number, default: 0 },
     tranfer: { type: Number, default: 0 },
     clientCredit: { type: Number, default: 0 },
-    change: { type: Number, default: 0 },
     dtesQuantity: { type: Number, default: 0 },
     totalDebitCredit: { type: Number, default: 0 },
     totalInputs: { type: Number, default: 0 },

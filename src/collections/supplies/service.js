@@ -1,4 +1,6 @@
 const Supplies = require('./model')
+const ProductsService = require('../products/service')
+const UpdatesService = require('../updates/service')
 const { mapBaseService } = require('../../base/service')
 
 const createSupplyByItem = async (providerId, provierAlias, item) => {
@@ -33,5 +35,20 @@ async function getSuppliesByProductsIds(productsIds) {
 module.exports = {
   ...mapBaseService(Supplies),
   createSupplyByItem,
-  getSuppliesByProductsIds
+  getSuppliesByProductsIds,
+  updateDoc: async (user, store, id, mod) => {
+    try {
+      const field = Object.keys(mod)[0]
+      const doc = await Supplies.findByIdAndUpdate(id, mod).lean()
+      await UpdatesService.createDoc(user, store, id, field, doc, mod)
+      doc[field] = mod[field]
+
+      if (field == 'cost') {
+        await ProductsService.updateDoc(user, 'products', doc.product, mod)
+      }
+      return doc
+    } catch (error) {
+      throw error
+    }
+  }
 }

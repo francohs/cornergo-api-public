@@ -313,6 +313,7 @@ const replaceDoc = async (id, doc) => {
 
         product.lastReceive = doc.receptionDate
 
+        product.cost = supply.cost
         if (supply.autoCost) {
           product.cost = supply.calcCost
           supply.cost = supply.calcCost
@@ -328,11 +329,9 @@ const replaceDoc = async (id, doc) => {
           product.marginRate = product.calcMargin
         }
 
-        // supply.product = product._id
         supply.product = product
         await ProductsService.replaceDoc(product._id, product)
       }
-      // item.supply = supply._id
       item.supply = supply
       await SuppliesService.replaceDoc(supply._id, supply)
     }

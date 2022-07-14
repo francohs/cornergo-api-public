@@ -151,12 +151,21 @@ const postDte = async pos => {
         taxId: '[1]'
       })
     } else {
-      posDataToBsale.details.push({
-        comment: product.name,
-        quantity: product.quantity,
-        netUnitValue: product.price / 1.19,
-        taxId: '[1]'
-      })
+      if (product.exempt) {
+        posDataToBsale.details.push({
+          comment: product.name,
+          quantity: product.quantity,
+          netUnitValue: product.price,
+          taxId: '[]'
+        })
+      } else {
+        posDataToBsale.details.push({
+          comment: product.name,
+          quantity: product.quantity,
+          netUnitValue: product.price / 1.19,
+          taxId: '[1]'
+        })
+      }
     }
   }
 

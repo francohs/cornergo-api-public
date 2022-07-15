@@ -81,6 +81,14 @@ module.exports = {
   getProductWithSales,
   getInventory,
 
+  getPrice: async id => {
+    try {
+      return await Products.findById(id).select('code name price')
+    } catch (error) {
+      throw error
+    }
+  },
+
   findDoc: async equal => {
     try {
       return await Products.findOne(equal).select(

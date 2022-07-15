@@ -148,6 +148,8 @@ module.exports = {
         Efectivo: 0,
         'Tarjeta de Debito': 0,
         'Tarjeta de Credito': 0,
+        nDebit: 0,
+        nCredit: 0,
         Transferencia: 0,
         'Credito Cliente': 0,
         change: 0,
@@ -159,20 +161,22 @@ module.exports = {
       emittedDtes.forEach(dte => {
         dte.pays.forEach(pay => {
           amounts[pay.payType] += pay.amount
+          if (pay.payType == 'Tarjeta de Debito') amounts.nDebit += 1
+          if (pay.payType == 'Tarjeta de Credito') amounts.nCredit += 1
         })
         amounts.change += dte.changeAmount
         amounts.total += dte.totalAmount
       })
 
-      amounts.count = emittedDtes.length
-
       const response = {
-        count: amounts.count,
+        dtesQty: emittedDtes.length,
         cash: amounts['Efectivo'] - amounts.change,
         debit: amounts['Tarjeta de Debito'],
         credit: amounts['Tarjeta de Credito'],
         transfer: amounts['Tarjeta de Credito'],
         clientCredit: amounts['Credito Cliente'],
+        nDebit: amounts.nDebit,
+        nCredit: amounts.nCredit,
         total: amounts.total
       }
 

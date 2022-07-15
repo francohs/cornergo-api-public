@@ -12,5 +12,18 @@ module.exports = {
     } catch (error) {
       next(error)
     }
+  },
+
+  updateDoc: async (req, res, next) => {
+    try {
+      const id = req.params.id
+      const mod = req.body.mod
+
+      const docUpdated = await service.updateDoc(id, mod)
+
+      res.status(200).send({ doc: docUpdated })
+    } catch (error) {
+      next(error)
+    }
   }
 }

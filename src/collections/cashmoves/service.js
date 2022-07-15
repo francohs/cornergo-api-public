@@ -12,9 +12,9 @@ module.exports = {
     }
   },
 
-  replaceDoc: async (id, doc) => {
+  updateDoc: async (id, mod) => {
     try {
-      return await CashMoves.findByIdAndUpdate(id, doc, { new: true }).populate(
+      return await CashMoves.findByIdAndUpdate(id, mod, { new: true }).populate(
         'user'
       )
     } catch (error) {

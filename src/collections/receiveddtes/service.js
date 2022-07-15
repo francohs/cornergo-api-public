@@ -5,6 +5,7 @@ const ProvidersService = require('../providers/service')
 const SuppliesService = require('../supplies/service')
 const ProductsService = require('../products/service')
 const CompaniesService = require('../companies/service')
+const UpdatesService = require('../updates/service')
 const Sii = require('../../tools/sii')
 const Statistic = require('../../tools/statistic')
 const moment = require('moment')
@@ -17,8 +18,6 @@ const insertBsaleData = (provider, bsaleDte) => {
     moment.unix(bsaleDte.emissionDate).add(4, 'hours').format('YYYY-MM-DD') +
       'T04:00:00.000Z'
   )
-
-  console.log(emissionDate)
 
   const dte = {
     number: bsaleDte.number,
@@ -102,14 +101,17 @@ const insertXmlData = async (dte, xmlData) => {
     }
 
     if (Item.CdgItem) {
-      Item.CdgItem.forEach(dteCode => {
-        if (dteCode.TpoCodigo == 'EAN13') {
-          newItem.code = dteCode.VlrCodigo
-          newItem.sku = newItem.sku ? newItem.sku : dteCode.VlrCodigo
-        } else {
-          newItem.sku = dteCode.VlrCodigo
-        }
-      })
+      // Item.CdgItem.forEach(dteCode => {
+      //   if (dteCode.TpoCodigo == 'EAN13') {
+      //     newItem.code = dteCode.VlrCodigo
+      //     newItem.sku = newItem.sku ? newItem.sku : dteCode.VlrCodigo
+      //   } else {
+      //     newItem.sku = dteCode.VlrCodigo
+      //   }
+      // })
+      newItem.sku = Item.CdgItem[0].VlrCodigo
+      const ean = Item.CdgItem.find(c => ['EAN', 'EAN13'].includes(c.TpoCodigo))
+      newItem.code = ean ? ean.VlrCodigo : null
     } else {
       newItem.sku = Item.NmbItem
     }
@@ -150,7 +152,7 @@ const insertXmlData = async (dte, xmlData) => {
 
 const syncBsaleDtesByDate = async (query, select, sort, pagination) => {
   const bsaleDtes = await Bsale.findByDate(query.date.value)
-  const dbDtes = await ReceivedDtesService.getQueryDocs(query)
+  const dbDtes = await ReceivedDtesService.getQueryDocs(query, null, sort, null)
   console.log('Sync DTEs:', `${dbDtes.count} / ${bsaleDtes.length}`)
 
   const bsaleDtesWithXml = bsaleDtes.filter(dte => dte.urlXml)
@@ -330,6 +332,19 @@ const replaceDoc = async (id, doc) => {
         }
 
         supply.product = product
+
+        const oldProduct = await ProductsService.getPrice(product._id)
+        if (oldProduct.price != product.price) {
+          await UpdatesService.createDoc(
+            null,
+            'products',
+            product._id,
+            'price',
+            oldProduct,
+            { price: product.price }
+          )
+        }
+
         await ProductsService.replaceDoc(product._id, product)
       }
       item.supply = supply

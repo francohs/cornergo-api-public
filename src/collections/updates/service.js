@@ -7,8 +7,8 @@ module.exports = {
   createDoc: async (user, store, id, field, doc, mod) => {
     try {
       await Model.create({
-        user: user._id,
-        username: user.username,
+        user: user ? user._id : null,
+        username: user ? user.username : 'sistema',
         store,
         id,
         field,

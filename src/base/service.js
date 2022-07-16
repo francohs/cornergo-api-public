@@ -119,9 +119,9 @@ const mapBaseService = Model => {
       }
     },
 
-    findDocs: async equal => {
+    findDocs: async query => {
       try {
-        return await Model.find(equal)
+        return await Model.find(query)
       } catch (error) {
         throw error
       }

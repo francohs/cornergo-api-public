@@ -3,11 +3,17 @@ const ProductsService = require('../products/service')
 const UpdatesService = require('../updates/service')
 const { mapBaseService } = require('../../base/service')
 
-const createSupplyByItem = async (providerId, provierAlias, item) => {
+const createSupplyByItem = async (
+  providerId,
+  providerAlias,
+  providerRut,
+  item
+) => {
   try {
     return await Supplies.create({
       provider: providerId,
-      providerAlias: provierAlias,
+      providerAlias,
+      providerRut,
       sku: item.sku,
       code: item.code,
       product: null,

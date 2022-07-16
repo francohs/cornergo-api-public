@@ -132,6 +132,7 @@ const insertXmlData = async (dte, xmlData) => {
       supply = await SuppliesService.createSupplyByItem(
         dte.provider,
         dte.providerAlias,
+        dte.providerRut,
         item
       )
     } else if (item.code) {
@@ -311,7 +312,9 @@ const replaceDoc = async (id, doc) => {
       }
 
       if (product) {
-        product.provider = supply.providerAlias
+        if (!product.providers.includes(supply.providerAlias)) {
+          product.providers.push(supply.providerAlias)
+        }
 
         product.lastReceive = doc.receptionDate
 

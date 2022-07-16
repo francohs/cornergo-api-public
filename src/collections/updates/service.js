@@ -1,12 +1,13 @@
-const Model = require('./model')
+const Updates = require('./model')
+const ProductsService = require('../products/service')
 const { mapBaseService } = require('../../base/service')
 
 module.exports = {
-  ...mapBaseService(Model),
+  ...mapBaseService(Updates),
 
   createDoc: async (user, store, id, field, doc, mod) => {
     try {
-      await Model.create({
+      await Updates.create({
         user: user ? user._id : null,
         username: user ? user.username : 'sistema',
         store,
@@ -15,6 +16,28 @@ module.exports = {
         oldValue: doc[field] ? doc[field].toString() : null,
         newValue: mod[field].toString()
       })
+    } catch (error) {
+      throw error
+    }
+  },
+
+  getPriceLabels: async date => {
+    try {
+      const priceUpdates = await Updates.find({
+        store: 'products',
+        field: 'price',
+        createdAt: {
+          $gte: date + 'T04:00:00.000Z',
+          $lte:
+            moment(date).add(1, 'day').format('YYYY-MM-DD') + 'T03:59:59.999Z'
+        }
+      })
+
+      const ids = priceUpdates.reduce((acc, crr) => [...acc, crr.id], [])
+      const products = await ProductsService.findDocs({
+        _id: { $in: ids }
+      }).select('code name price providers')
+      return products
     } catch (error) {
       throw error
     }

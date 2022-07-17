@@ -13,22 +13,24 @@ const Move = new Schema(
   { timestamps: { createdAt: true, updatedAt: false } }
 )
 
+const Pay = new Schema({
+  count: { type: Number, default: 0 },
+  amount: { type: Number, default: 0 }
+})
+
 const schema = new Schema(
   {
     user: { type: ObjectId, ref: 'users' },
     openAmount: Number,
     closeAmount: Number,
-    cash: { type: Number, default: 0 },
-    debit: { type: Number, default: 0 },
-    credit: { type: Number, default: 0 },
-    nDebit: { type: Number, default: 0 },
-    nCredit: { type: Number, default: 0 },
-    tranfer: { type: Number, default: 0 },
-    clientCredit: { type: Number, default: 0 },
-    dtesQty: { type: Number, default: 0 },
+    cash: Pay,
+    debit: Pay,
+    credit: Pay,
+    transfer: Pay,
+    clientCredit: Pay,
     totalInputs: { type: Number, default: 0 },
     totalOutputs: { type: Number, default: 0 },
-    totalSales: { type: Number, default: 0 },
+    totalSales: Pay,
     moves: [Move]
   },
   { timestamps: true }

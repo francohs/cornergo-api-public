@@ -131,7 +131,7 @@ module.exports = {
     }
   },
 
-  getPayAmounts: async dates => {
+  getPayments: async dates => {
     try {
       const query = {
         emissionDate: {
@@ -144,40 +144,54 @@ module.exports = {
 
       console.log(query)
 
-      const amounts = {
-        Efectivo: 0,
-        'Tarjeta de Debito': 0,
-        'Tarjeta de Credito': 0,
-        nDebit: 0,
-        nCredit: 0,
-        Transferencia: 0,
-        'Credito Cliente': 0,
-        change: 0,
-        total: 0
+      const payments = {
+        Efectivo: {
+          count: 0,
+          amount: 0
+        },
+        'Tarjeta de Debito': {
+          count: 0,
+          amount: 0
+        },
+        'Tarjeta de Credito': {
+          count: 0,
+          amount: 0
+        },
+        Transferencia: {
+          count: 0,
+          amount: 0
+        },
+        'Credito Cliente': {
+          count: 0,
+          amount: 0
+        },
+        totalSales: {
+          count: 0,
+          amount: 0
+        }
       }
 
-      // emittedDtes.forEach(dte => console.log(dte.emissionDate))
+      let change = 0
 
       emittedDtes.forEach(dte => {
         dte.pays.forEach(pay => {
-          amounts[pay.payType] += pay.amount
-          if (pay.payType == 'Tarjeta de Debito') amounts.nDebit += 1
-          if (pay.payType == 'Tarjeta de Credito') amounts.nCredit += 1
+          payments[pay.payType].count += 1
+          payments[pay.payType].amount += pay.amount
         })
-        amounts.change += dte.changeAmount
-        amounts.total += dte.totalAmount
+        change += dte.changeAmount
+        payments.totalSales.amount += dte.totalAmount
       })
 
+      payments['Efectivo'].amount -= change
+      payments.totalSales.count = emittedDtes.length
+
       const response = {
-        dtesQty: emittedDtes.length,
-        cash: amounts['Efectivo'] - amounts.change,
-        debit: amounts['Tarjeta de Debito'],
-        credit: amounts['Tarjeta de Credito'],
-        transfer: amounts['Tarjeta de Credito'],
-        clientCredit: amounts['Credito Cliente'],
-        nDebit: amounts.nDebit,
-        nCredit: amounts.nCredit,
-        total: amounts.total
+        cash: payments['Efectivo'],
+        debit: payments['Tarjeta de Debito'],
+        credit: payments['Tarjeta de Credito'],
+        transfer: payments['Tarjeta de Credito'],
+        clientCredit: payments['Credito Cliente'],
+        totalSales: payments.totalSales
       }
 
       console.log(response)

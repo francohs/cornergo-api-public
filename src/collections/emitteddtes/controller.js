@@ -4,11 +4,11 @@ const { mapBaseController } = require('../../base/controller')
 module.exports = {
   ...mapBaseController(service),
 
-  getPayAmounts: async (req, res, next) => {
+  getPayments: async (req, res, next) => {
     try {
       const { dates } = req.body
       console.log({ dates })
-      const response = await service.getPayAmounts(dates)
+      const response = await service.getPayments(dates)
 
       res.status(200).send(response)
     } catch (error) {

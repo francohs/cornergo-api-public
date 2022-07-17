@@ -1,6 +1,7 @@
 const Updates = require('./model')
-const ProductsService = require('../products/service')
+const Products = require('../products/model')
 const { mapBaseService } = require('../../base/service')
+const moment = require('moment')
 
 module.exports = {
   ...mapBaseService(Updates),
@@ -34,9 +35,10 @@ module.exports = {
       })
 
       const ids = priceUpdates.reduce((acc, crr) => [...acc, crr.id], [])
-      const products = await ProductsService.findDocs({
+      const products = await Products.find({
         _id: { $in: ids }
       }).select('code name price providers')
+
       return products
     } catch (error) {
       throw error

@@ -15,7 +15,7 @@ module.exports = {
         id,
         field,
         oldValue: doc[field] ? doc[field].toString() : null,
-        newValue: mod[field].toString()
+        newValue: mod[field] ? mod[field].toString() : null
       })
     } catch (error) {
       throw error

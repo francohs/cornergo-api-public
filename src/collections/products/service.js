@@ -66,7 +66,7 @@ const getInventory = async providerAlias => {
       }
     }
 
-    console.log(checkStock)
+    // console.log(checkStock)
 
     return checkStock
   } catch (error) {

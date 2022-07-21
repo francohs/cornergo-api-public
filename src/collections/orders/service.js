@@ -4,6 +4,7 @@ const ProductsService = require('../products/service')
 const SalesService = require('../sales/service')
 const SuppliesService = require('../supplies/service')
 const { mapBaseService } = require('../../base/service')
+const moment = require('moment')
 
 async function getDocs() {
   return await ProvidersService.getDocsByDayOrder()
@@ -39,7 +40,14 @@ async function getDoc(providerId) {
       }
 
       if (!weekSale || product.stock < 0) {
-        checkStock.push(item)
+        const lastStockUpdate = product.lastStockUpdate
+          ? moment(product.lastStockUpdate)
+          : null
+        const diff = lastStockUpdate.diff(moment.now(), 'days')
+
+        if (!lastStockUpdate || diff < -3) {
+          checkStock.push(product)
+        }
       } else if (product.stock < product.minimum || product.stock < weekSale) {
         order.push(item)
         orderIds.push(item._id)
@@ -70,10 +78,16 @@ async function getDoc(providerId) {
       // if (suppliesPerProduct.length == 0) console.log('\t[NOT SUPPLY]')
 
       for (supply of product.supplies) {
-        const stock = product.stock >= 0 ? product.stock : 0
-        const min =
-          product.minimum >= product.sale ? product.minimum : product.sale
-        supply.orderQuantity = Math.ceil((min - stock) / supply.packageQuantity)
+        let minimum = product.minimum
+
+        minimum =
+          product.sale >= minimum ? Math.ceil(product.sale * 1.3) : minimum
+
+        minimum = minimum >= product.showcase ? minimum : product.showcase
+
+        supply.orderQuantity = Math.ceil(
+          (minimum - product.stock) / supply.packageQuantity
+        )
 
         // console.log(
         //   '\t',

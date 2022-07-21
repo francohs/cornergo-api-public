@@ -46,7 +46,8 @@ const getDocsByDayOrder = async () => {
     martes: [],
     miercoles: [],
     jueves: [],
-    viernes: []
+    viernes: [],
+    sabado: []
   }
 
   for (let provider of providers) {

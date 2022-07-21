@@ -297,6 +297,7 @@ const replaceDoc = async (id, doc) => {
 
       // provisorio
       supply.name = item.name
+      supply.unit = item.unit
 
       if (supply.autoPackageQty) {
         supply.packageQuantity = supply.multipler

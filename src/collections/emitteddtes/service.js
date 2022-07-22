@@ -189,7 +189,7 @@ module.exports = {
         cash: payments['Efectivo'],
         debit: payments['Tarjeta de Debito'],
         credit: payments['Tarjeta de Credito'],
-        transfer: payments['Tarjeta de Credito'],
+        transfer: payments['Transferencia'],
         clientCredit: payments['Credito Cliente'],
         totalSales: payments.totalSales
       }

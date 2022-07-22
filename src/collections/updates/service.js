@@ -24,7 +24,7 @@ module.exports = {
 
   getPriceLabels: async date => {
     try {
-      const priceUpdates = await Updates.find({
+      const query = {
         store: 'products',
         field: 'price',
         createdAt: {
@@ -32,7 +32,8 @@ module.exports = {
           $lte:
             moment(date).add(1, 'day').format('YYYY-MM-DD') + 'T03:59:59.999Z'
         }
-      })
+      }
+      const priceUpdates = await Updates.find(query)
 
       const ids = priceUpdates.reduce((acc, crr) => [...acc, crr.id], [])
       const products = await Products.find({

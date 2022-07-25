@@ -43,13 +43,18 @@ async function getDoc(providerId) {
 
       // agreggar !weekSale a la logica la semana siguiente
 
+      // console.log(product.name, product.stock, lastSaleDiff)
+
       if (product.stock < 0 || lastSaleDiff > 8) {
         const lastUpdateDiff = moment().diff(product.lastStockUpdate, 'days')
 
         if (!product.lastStockUpdate || lastUpdateDiff > 3) {
           checkStock.push(product)
+          continue
         }
-      } else if (product.stock < product.minimum || product.stock < weekSale) {
+      }
+
+      if (product.stock < product.minimum || product.stock < weekSale) {
         order.push(item)
         orderIds.push(item._id)
       }

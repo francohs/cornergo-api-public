@@ -39,13 +39,12 @@ async function getDoc(providerId) {
         saleAvg: weekSaleAvg
       }
 
-      if (!weekSale || product.stock < 0) {
-        const lastStockUpdate = product.lastStockUpdate
-          ? moment(product.lastStockUpdate)
-          : null
-        const diff = lastStockUpdate.diff(moment.now(), 'days')
+      const lastSaleDiff = moment().diff(product.lastSale, 'days')
 
-        if (!lastStockUpdate || diff < -3) {
+      if (lastSaleDiff > 8 && (!weekSale || product.stock < 0)) {
+        const lastUpdateDiff = moment().diff(product.lastStockUpdate, 'days')
+
+        if (!product.lastStockUpdate || lastUpdateDiff > 8) {
           checkStock.push(product)
         }
       } else if (product.stock < product.minimum || product.stock < weekSale) {

@@ -56,11 +56,12 @@ const getInventory = async providerAlias => {
         saleAvg: weekSaleAvg
       }
 
-      if (!weekSale || product.stock < 0) {
-        const lastStockUpdate = moment(product.lastStockUpdate)
-        const diff = lastStockUpdate.diff(moment.now(), 'days')
+      const lastSaleDiff = moment().diff(product.lastSale, 'days')
 
-        if (!product.lastStockUpdate || diff < -3) {
+      if (lastSaleDiff > 8 && (!weekSale || product.stock < 0)) {
+        const lastUpdateDiff = moment().diff(product.lastStockUpdate, 'days')
+
+        if (!product.lastStockUpdate || lastUpdateDiff > 8) {
           checkStock.push(product)
         }
       }

@@ -4,13 +4,9 @@ const moment = require('moment')
 const statistics = require('../../tools/statistic')
 
 const getProductSales = async (code, range) => {
-  const startWeek = moment
-    .utc('2020-11-30')
-    .subtract(8, 'days')
-    .startOf('day')
-    .toDate()
+  const startWeek = moment().subtract(8, 'days').startOf('day').toDate()
 
-  const targetMonth = moment.utc('2020-12-15').subtract(1, 'months')
+  const targetMonth = moment().subtract(1, 'months')
   const startMonth = targetMonth.startOf('month').toDate()
   const endMonth = targetMonth.endOf('month').toDate()
 
@@ -41,14 +37,13 @@ const getProductSales = async (code, range) => {
 }
 
 async function getProductsSales(codes, range) {
-  const startWeek = moment('2020-11-30')
-    .subtract(8, 'days')
-    .startOf('day')
-    .toDate()
+  const startWeek = moment().subtract(8, 'days').startOf('day').toDate()
 
-  const targetMonth = moment('2020-12-15').subtract(1, 'months')
+  const targetMonth = moment().subtract(1, 'months')
   const startMonth = targetMonth.startOf('month').toDate()
   const endMonth = targetMonth.endOf('month').toDate()
+
+  const today = new Date()
 
   return await Model.aggregate([
     {
@@ -56,7 +51,7 @@ async function getProductsSales(codes, range) {
         code: { $in: codes },
         createdAt: {
           $gte: range == 'month' ? startMonth : startWeek,
-          $lte: endMonth
+          $lte: range == 'month' ? endMonth : today
         }
       }
     },
@@ -77,7 +72,7 @@ async function getProductsSales(codes, range) {
 }
 
 async function getProductsSalesAvg(codes) {
-  const targetMonth = moment.utc('2020-11-15')
+  const targetMonth = moment().subtract(1, 'months')
   const startMonth = targetMonth.startOf('month').toDate()
   const endMonth = targetMonth.endOf('month').toDate()
 
@@ -114,7 +109,7 @@ async function getProductsSalesAvg(codes) {
 }
 
 async function getWeekSaleMode(code) {
-  const targetMonth = moment.utc('2020-12-15').subtract(1, 'months')
+  const targetMonth = moment().subtract(1, 'months')
   const startMonth = targetMonth.startOf('month').toDate()
   const endMonth = targetMonth.endOf('month').toDate()
 

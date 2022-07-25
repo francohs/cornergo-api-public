@@ -111,18 +111,16 @@ module.exports = {
         const total = Math.round(item.price * item.quantity)
         const margin = total - item.cost * item.quantity
 
-        if (pos.client && pos.client.dteType != 'Interno') {
-          SalesService.createDoc({
-            product: item.product,
-            code: item.code,
-            name: item.name,
-            quantity: item.quantity,
-            cost: item.cost,
-            price: item.price,
-            total,
-            margin
-          })
-        }
+        SalesService.createDoc({
+          product: item.product,
+          code: item.code,
+          name: item.name,
+          quantity: item.quantity,
+          cost: item.cost,
+          price: item.price,
+          total,
+          margin
+        })
       }
 
       return await newDoc.save()

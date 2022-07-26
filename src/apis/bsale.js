@@ -169,7 +169,7 @@ const postDte = async pos => {
     }
   }
 
-  console.log(posDataToBsale)
+  // console.log(posDataToBsale)
 
   const response = await BsaleApi.post('documents.json', posDataToBsale)
   return response.data

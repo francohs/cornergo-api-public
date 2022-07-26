@@ -105,7 +105,7 @@ module.exports = {
         )
       }
 
-      for (item of newDoc.items) {
+      for (item of pos.items) {
         ProductsService.addSale(item)
 
         const total = Math.round(item.price * item.quantity)

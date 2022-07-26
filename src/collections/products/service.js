@@ -124,10 +124,24 @@ module.exports = {
 
   addSale: async item => {
     try {
-      await Products.findByIdAndUpdate(item.product, {
-        $inc: { stock: -item.quantity, totalSales: item.quantity },
-        $set: { lastSale: new Date() }
-      })
+      if (item.pack.length) {
+        for (itemPack of item.pack) {
+          let quantity = item.quantity * itemPack.quantity
+          await Products.findByIdAndUpdate(itemPack.product, {
+            $inc: { stock: -quantity, totalSales: quantity },
+            $set: { lastSale: new Date() }
+          })
+        }
+        await Products.findByIdAndUpdate(item.product, {
+          $inc: { totalSales: item.quantity },
+          $set: { lastSale: new Date() }
+        })
+      } else {
+        await Products.findByIdAndUpdate(item.product, {
+          $inc: { stock: -item.quantity, totalSales: item.quantity },
+          $set: { lastSale: new Date() }
+        })
+      }
     } catch (error) {
       throw error
     }

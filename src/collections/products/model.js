@@ -13,10 +13,13 @@ const QuantityAndDate = new Schema(
   { _id: false }
 )
 
-const ItemPack = new Schema({
-  product: { type: ObjectId, ref: 'products' },
-  quantity: { type: Number, default: 1 }
-})
+const ItemPack = new Schema(
+  {
+    product: { type: ObjectId, ref: 'products' },
+    quantity: { type: Number, default: 1 }
+  },
+  { _id: false }
+)
 
 const schema = new Schema(
   {

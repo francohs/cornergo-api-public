@@ -146,7 +146,8 @@ const insertXmlData = async (dte, xmlData) => {
     }
   }
 
-  dte.providerAlias = Statistic.getMode(itemsDistinctAlias)
+  const inferedAlias = Statistic.getMode(itemsDistinctAlias)
+  dte.providerAlias = inferedAlias || dte.providerAlias
 
   return dte
 }
@@ -308,7 +309,7 @@ const replaceDoc = async (id, doc) => {
         date: doc.receptionDate
       }
 
-      if (!supply.autoCost) {
+      if (supply.autoCost) {
         supply.shippingCost = supply.calcShippingCost
       }
 

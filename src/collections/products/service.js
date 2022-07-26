@@ -124,7 +124,7 @@ module.exports = {
 
   addSale: async item => {
     try {
-      if (item.pack.length) {
+      if (item.pack && item.pack.length) {
         for (itemPack of item.pack) {
           let quantity = item.quantity * itemPack.quantity
           await Products.findByIdAndUpdate(itemPack.product, {

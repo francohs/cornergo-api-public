@@ -43,7 +43,7 @@ async function getDoc(providerId) {
 
       // agreggar !weekSale a la logica la semana siguiente
 
-      // console.log(product.name, product.stock, lastSaleDiff)
+      // console.log(product.name, product.stock, item.sale, item.saleAvg)
 
       if (product.stock < 0 || lastSaleDiff > 8) {
         const lastUpdateDiff = moment().diff(product.lastStockUpdate, 'days')
@@ -54,7 +54,7 @@ async function getDoc(providerId) {
         }
       }
 
-      if (product.stock < product.minimum || product.stock < weekSale) {
+      if (product.stock < weekSaleAvg || product.stock < product.showcase) {
         order.push(item)
         orderIds.push(item._id)
       }
@@ -68,7 +68,7 @@ async function getDoc(providerId) {
     // checkStock.forEach(i => console.log(i.name, i.stock, i.sale, i.saleAvg))
 
     // console.log(`\n[${order.length}] ORDER------------------------`)
-    order.forEach(product => {
+    for (product of order) {
       // console.log(
       //   product.name,
       //   product.stock,
@@ -84,16 +84,25 @@ async function getDoc(providerId) {
       // if (suppliesPerProduct.length == 0) console.log('\t[NOT SUPPLY]')
 
       for (supply of product.supplies) {
-        let minimum = product.minimum
-
-        minimum =
-          product.sale >= minimum ? Math.ceil(product.sale * 1.3) : minimum
-
-        minimum = minimum >= product.showcase ? minimum : product.showcase
+        let saleAvg = Math.ceil(product.saleAvg * 1.3)
+        let orderQuantity =
+          saleAvg > product.showcase ? saleAvg : product.showcase
 
         supply.orderQuantity = Math.ceil(
-          (minimum - product.stock) / supply.packageQuantity
+          (orderQuantity - product.stock) / supply.packageQuantity
         )
+
+        // console.log(
+        //   product.name,
+        //   product.stock,
+        //   product.showcase,
+        //   product.saleAvg,
+        //   saleAvg,
+        //   orderQuantity,
+        //   orderQuantity - product.stock,
+        //   supply.packageQuantity,
+        //   supply.orderQuantity
+        // )
 
         // console.log(
         //   '\t',
@@ -106,6 +115,7 @@ async function getDoc(providerId) {
         // )
       }
 
+      // se queda con el supply de menos costo
       const providerSupplies = product.supplies.filter(
         s => s.providerAlias == provider.alias && s.active
       )
@@ -114,7 +124,7 @@ async function getDoc(providerId) {
             prev.cost < curr.cost ? prev : curr
           )
         : null
-    })
+    }
 
     return {
       provider,

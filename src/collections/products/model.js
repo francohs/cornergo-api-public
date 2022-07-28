@@ -34,7 +34,6 @@ const schema = new Schema(
     lastReceive: { type: QuantityAndDate, default: () => ({}) },
     showcase: { type: Number, default: 4 },
     minimum: { type: Number, default: 4 },
-    autoMin: { type: Boolean, default: true },
     cost: { type: Number, default: 0 },
     taxCode: { type: Number },
     taxRate: { type: Number },

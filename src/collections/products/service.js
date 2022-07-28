@@ -80,6 +80,14 @@ const getInventory = async providerAlias => {
 module.exports = {
   ...mapBaseService(Products),
 
+  getDoc: async id => {
+    try {
+      return await Products.findById(id).populate('pack.product')
+    } catch (error) {
+      throw error
+    }
+  },
+
   getProductsByProvider,
   getProductWithSales,
   getInventory,

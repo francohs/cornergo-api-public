@@ -1,8 +1,10 @@
+const { mapBaseService } = require('../../base/service')
 const Products = require('./model')
 const SalesService = require('../sales/service')
 const UpdatesService = require('../updates/service')
-const { mapBaseService } = require('../../base/service')
 const moment = require('moment')
+
+const ProductsService = mapBaseService(Products)
 
 const getProductsByProvider = async providerAlias => {
   return await Products.find({
@@ -78,14 +80,54 @@ const getInventory = async providerAlias => {
 }
 
 module.exports = {
-  ...mapBaseService(Products),
+  ...ProductsService,
 
   getDoc: async id => {
     try {
-      return await Products.findById(id).populate('pack.product')
+      const product = await Products.findById(id).populate('pack.product')
+      const sales = await SalesService.getProductSalesAvg(id)
+      return { ...product.toObject(), ...sales }
     } catch (error) {
       throw error
     }
+  },
+
+  getQueryDocs: async (query, select, sort, pagination, populate) => {
+    const withSales =
+      select.includes('weekSales') || select.includes('weekSalesAvg')
+
+    if (withSales) {
+      select = [...select, 'cost', 'price']
+    }
+
+    let { docs, count } = await ProductsService.getQueryDocs(
+      query,
+      select,
+      sort,
+      pagination,
+      populate
+    )
+
+    if (withSales) {
+      const codes = docs.reduce((p, c) => [...p, c.code], [])
+      const weekSales = await SalesService.getProductsSales(codes, 'week')
+      const weekSalesAvg = await SalesService.getProductsSalesAvg(codes)
+
+      docs = docs.map(product => {
+        let weekSale = weekSales.find(v => v.code == product.code)
+        weekSale = weekSale ? weekSale.quantity : 0
+        let weekSaleAvg = weekSalesAvg.find(v => v.code == product.code)
+        weekSaleAvg = weekSaleAvg ? weekSaleAvg.avg : 0
+
+        const marginAvg = (product.price - product.cost) * weekSaleAvg
+
+        return { ...product.toObject(), weekSale, weekSaleAvg, marginAvg }
+      })
+
+      // console.log(docs)
+    }
+
+    return { docs, count }
   },
 
   getProductsByProvider,
@@ -136,7 +178,7 @@ module.exports = {
         for (itemPack of item.pack) {
           let quantity = item.quantity * itemPack.quantity
           await Products.findByIdAndUpdate(itemPack.product, {
-            $inc: { stock: -quantity, totalSales: quantity },
+            $inc: { stock: -quantity },
             $set: { lastSale: new Date() }
           })
         }

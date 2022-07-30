@@ -1,4 +1,4 @@
-const Model = require('./model')
+const Sales = require('./model')
 const { mapBaseService } = require('../../base/service')
 const moment = require('moment')
 const statistics = require('../../tools/statistic')
@@ -16,7 +16,7 @@ const getProductSales = async (code, range) => {
     rangeDate.$gte = startMonth
   }
 
-  const sales = await Model.aggregate([
+  const sales = await Sales.aggregate([
     {
       $match: {
         code,
@@ -45,7 +45,7 @@ async function getProductsSales(codes, range) {
 
   const today = new Date()
 
-  return await Model.aggregate([
+  return await Sales.aggregate([
     {
       $match: {
         code: { $in: codes },
@@ -76,7 +76,7 @@ async function getProductsSalesAvg(codes) {
   const startMonth = targetMonth.startOf('month').toDate()
   const endMonth = targetMonth.endOf('month').toDate()
 
-  return await Model.aggregate([
+  return await Sales.aggregate([
     {
       $match: {
         code: { $in: codes },
@@ -113,7 +113,7 @@ async function getWeekSaleMode(code) {
   const startMonth = targetMonth.startOf('month').toDate()
   const endMonth = targetMonth.endOf('month').toDate()
 
-  const sales = await Model.aggregate([
+  const sales = await Sales.aggregate([
     {
       $match: {
         code,
@@ -139,10 +139,56 @@ async function getWeekSaleMode(code) {
   )
 }
 
+const mongoose = require('mongoose')
+
 module.exports = {
-  ...mapBaseService(Model),
+  ...mapBaseService(Sales),
   getProductSales,
   getProductsSales,
   getProductsSalesAvg,
-  getWeekSaleMode
+  getWeekSaleMode,
+  async getProductSalesAvg(id) {
+    const targetMonth = moment().subtract(1, 'months')
+    const startMonth = targetMonth.startOf('month').toDate()
+    const endMonth = targetMonth.endOf('month').toDate()
+
+    const weekSales = await Sales.aggregate([
+      {
+        $match: {
+          product: mongoose.Types.ObjectId(id)
+          // createdAt: { $gte: startMonth, $lte: endMonth }
+        }
+      },
+      {
+        $group: {
+          _id: { $dateToString: { format: '%Y-%m-%V', date: '$createdAt' } },
+          quantity: { $sum: '$quantity' },
+          margin: { $sum: '$margin' }
+        }
+      },
+      { $sort: { _id: 1 } },
+      {
+        $project: {
+          _id: 0,
+          week: '$_id',
+          quantity: '$quantity',
+          margin: '$margin'
+        }
+      }
+    ])
+
+    const weekSaleAvg = Math.round(
+      weekSales.reduce((acc, curr) => acc + curr.quantity, 0) / weekSales.length
+    )
+
+    const weekMarginAvg = Math.round(
+      weekSales.reduce((acc, curr) => acc + curr.margin, 0) / weekSales.length
+    )
+
+    return {
+      weekSales,
+      weekSaleAvg,
+      weekMarginAvg
+    }
+  }
 }

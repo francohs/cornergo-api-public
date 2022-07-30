@@ -70,7 +70,7 @@ const mapBaseService = Model => {
 
         if (populate) {
           modelQuery = modelQuery.populate(populate.join(' '))
-          console.log({ populate })
+          if (populate.length) console.log({ populate })
         }
 
         const docs = await modelQuery

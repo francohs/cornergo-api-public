@@ -94,7 +94,7 @@ module.exports = {
 
   getQueryDocs: async (query, select, sort, pagination, populate) => {
     const withSales =
-      select.includes('weekSales') || select.includes('weekSalesAvg')
+      select.includes('weekSale') || select.includes('weekSaleAvg')
 
     if (withSales) {
       select = [...select, 'cost', 'price']

@@ -330,24 +330,23 @@ const replaceDoc = async (id, doc) => {
         }
 
         if (product.autoPrice) {
+          console.log(product.name, product.price, product.calcPrice)
+          if (product.price != product.calcPrice) {
+            await UpdatesService.createDoc(
+              null,
+              'products',
+              product._id,
+              'price',
+              { price: product.price },
+              { price: product.calcPrice }
+            )
+          }
           product.price = product.calcPrice
         } else {
           product.marginRate = product.calcMargin
         }
 
         supply.product = product
-
-        const oldProduct = await ProductsService.getPrice(product._id)
-        if (oldProduct.price != product.price) {
-          await UpdatesService.createDoc(
-            null,
-            'products',
-            product._id,
-            'price',
-            oldProduct,
-            { price: product.price }
-          )
-        }
 
         await ProductsService.replaceDoc(product._id, product)
       }

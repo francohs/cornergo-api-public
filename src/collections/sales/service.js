@@ -79,8 +79,8 @@ async function getProductsSalesAvg(codes) {
   return await Sales.aggregate([
     {
       $match: {
-        code: { $in: codes },
-        createdAt: { $gte: startMonth, $lte: endMonth }
+        code: { $in: codes }
+        // createdAt: { $gte: startMonth, $lte: endMonth }
       }
     },
     {
@@ -95,14 +95,16 @@ async function getProductsSalesAvg(codes) {
     {
       $group: {
         _id: '$_id.code',
-        avg: { $avg: '$quantity' }
+        avg: { $avg: '$quantity' },
+        max: { $max: '$quantity' }
       }
     },
     {
       $project: {
         _id: 0,
         code: '$_id',
-        avg: { $round: '$avg' }
+        avg: { $round: '$avg' },
+        max: '$max'
       }
     }
   ])

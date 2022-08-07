@@ -38,7 +38,9 @@ module.exports = {
       const ids = priceUpdates.reduce((acc, crr) => [...acc, crr.id], [])
       const products = await Products.find({
         _id: { $in: ids }
-      }).select('code name price providers')
+      })
+        .select('code name price providers')
+        .sort({ providers: -1 })
 
       return products
     } catch (error) {

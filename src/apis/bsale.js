@@ -98,7 +98,7 @@ const getXmlData = async (xmlUrl, number) => {
             }
           })
         : null,
-      NmbItem: Item.NmbItem ? Item.NmbItem.toUpperCase() : null,
+      NmbItem: Item.NmbItem ? Item.NmbItem.toString().toUpperCase() : null,
       QtyItem: Item.QtyItem
         ? Number.isInteger(parseFloat(Item.QtyItem))
           ? parseInt(Item.QtyItem)

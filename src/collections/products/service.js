@@ -116,12 +116,24 @@ module.exports = {
       docs = docs.map(product => {
         let weekSale = weekSales.find(v => v.code == product.code)
         weekSale = weekSale ? weekSale.quantity : 0
-        let weekSaleAvg = weekSalesAvg.find(v => v.code == product.code)
-        weekSaleAvg = weekSaleAvg ? weekSaleAvg.avg : 0
+        let weekSaleEst = weekSalesAvg.find(v => v.code == product.code)
+        const weekSaleMax = weekSaleEst ? weekSaleEst.max : 0
+        const weekSaleAvg = weekSaleEst ? weekSaleEst.avg : 0
 
-        const marginAvg = (product.price - product.cost) * weekSaleAvg
+        const marginAvg = Math.round(
+          (product.price - product.cost) * weekSaleAvg
+        )
+        const marginMax = Math.round(
+          (product.price - product.cost) * weekSaleMax
+        )
 
-        return { ...product.toObject(), weekSale, weekSaleAvg, marginAvg }
+        return {
+          ...product.toObject(),
+          weekSale,
+          weekSaleAvg,
+          marginAvg,
+          marginMax
+        }
       })
 
       // console.log(docs)

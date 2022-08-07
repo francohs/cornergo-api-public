@@ -62,26 +62,10 @@ async function getDoc(providerId) {
 
     const supplies = await SuppliesService.getSuppliesByProductsIds(orderIds)
 
-    // console.log(`\n[${products.length}] PROVIDER PRODUCTS-------------------`)
-
-    // console.log(`\n[${checkStock.length}] CHECK STOCK------------------------`)
-    // checkStock.forEach(i => console.log(i.name, i.stock, i.sale, i.saleAvg))
-
-    // console.log(`\n[${order.length}] ORDER------------------------`)
     for (product of order) {
-      // console.log(
-      //   product.name,
-      //   product.stock,
-      //   product.minimum,
-      //   product.sale,
-      //   product.saleAvg
-      // )
-
       product.supplies = supplies.filter(
         s => s.product == product._id.toString()
       )
-
-      // if (suppliesPerProduct.length == 0) console.log('\t[NOT SUPPLY]')
 
       for (supply of product.supplies) {
         let saleAvg = Math.ceil(product.saleAvg * 1.3)
@@ -91,28 +75,6 @@ async function getDoc(providerId) {
         supply.orderQuantity = Math.ceil(
           (orderQuantity - product.stock) / supply.packageQuantity
         )
-
-        // console.log(
-        //   product.name,
-        //   product.stock,
-        //   product.showcase,
-        //   product.saleAvg,
-        //   saleAvg,
-        //   orderQuantity,
-        //   orderQuantity - product.stock,
-        //   supply.packageQuantity,
-        //   supply.orderQuantity
-        // )
-
-        // console.log(
-        //   '\t',
-        //   supply.providerAlias,
-        //   supply.name,
-        //   supply.unit,
-        //   supply.packageQuantity,
-        //   supply.cost,
-        //   supply.orderQuantity
-        // )
       }
 
       // se queda con el supply de menos costo

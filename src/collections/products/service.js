@@ -117,22 +117,13 @@ module.exports = {
         let weekSale = weekSales.find(v => v.code == product.code)
         weekSale = weekSale ? weekSale.quantity : 0
         let weekSaleEst = weekSalesAvg.find(v => v.code == product.code)
-        const weekSaleMax = weekSaleEst ? weekSaleEst.max : 0
-        const weekSaleAvg = weekSaleEst ? weekSaleEst.avg : 0
-
-        const marginAvg = Math.round(
-          (product.price - product.cost) * weekSaleAvg
-        )
-        const marginMax = Math.round(
-          (product.price - product.cost) * weekSaleMax
-        )
 
         return {
           ...product.toObject(),
           weekSale,
-          weekSaleAvg,
-          marginAvg,
-          marginMax
+          weekSaleAvg: weekSaleEst ? weekSaleEst.avgQuantity : 0,
+          marginAvg: weekSaleEst ? weekSaleEst.avgMargin : 0,
+          marginMax: weekSaleEst ? weekSaleEst.maxMargin : 0
         }
       })
 

@@ -23,7 +23,7 @@ const ItemPack = new Schema(
 
 const schema = new Schema(
   {
-    code: { type: String, required: true },
+    code: { type: String, required: true, unique: true },
     name: { type: String, uppercase: true, required: true },
     category: { type: String },
     description: { type: String },

@@ -30,31 +30,28 @@ async function getDoc(providerId) {
     for (product of products) {
       let weekSale = weekSales.find(v => v.code == product.code)
       weekSale = weekSale ? weekSale.quantity : 0
-      let weekSaleAvg = weekSalesAvg.find(v => v.code == product.code)
-      weekSaleAvg = weekSaleAvg ? weekSaleAvg.avg : 0
+      let weekSaleEst = weekSalesAvg.find(v => v.code == product.code)
+      weekSaleAvg = weekSaleEst ? weekSaleEst.avgQuantity : 0
+      const marginAvg = weekSaleEst ? weekSaleEst.avgMargin : 0
 
       const item = {
         ...product,
-        sale: weekSale,
-        saleAvg: weekSaleAvg
+        weekSale,
+        weekSaleAvg,
+        marginAvg
       }
 
       const lastSaleDiff = moment().diff(product.lastSale, 'days')
-
-      // agreggar !weekSale a la logica la semana siguiente
-
-      // console.log(product.name, product.stock, item.sale, item.saleAvg)
+      const lastUpdateDiff = moment().diff(product.lastStockUpdate, 'days')
 
       if (product.stock < 0 || lastSaleDiff > 8) {
-        const lastUpdateDiff = moment().diff(product.lastStockUpdate, 'days')
-
         if (!product.lastStockUpdate || lastUpdateDiff > 3) {
           checkStock.push(product)
           continue
         }
       }
 
-      if (product.stock < weekSaleAvg || product.stock < product.showcase) {
+      if (product.stock < weekSale || product.stock < product.showcase) {
         order.push(item)
         orderIds.push(item._id)
       }
@@ -68,9 +65,9 @@ async function getDoc(providerId) {
       )
 
       for (supply of product.supplies) {
-        let saleAvg = Math.ceil(product.saleAvg * 1.3)
+        let weekSale = Math.ceil(product.weekSale * 1.3)
         let orderQuantity =
-          saleAvg > product.showcase ? saleAvg : product.showcase
+          weekSale > product.showcase ? weekSale : product.showcase
 
         supply.orderQuantity = Math.ceil(
           (orderQuantity - product.stock) / supply.packageQuantity

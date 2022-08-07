@@ -89,22 +89,27 @@ async function getProductsSalesAvg(codes) {
           code: '$code',
           week: { $dateToString: { format: '%Y-%m-%V', date: '$createdAt' } }
         },
-        quantity: { $sum: '$quantity' }
+        quantity: { $sum: '$quantity' },
+        margin: { $sum: '$margin' }
       }
     },
     {
       $group: {
         _id: '$_id.code',
-        avg: { $avg: '$quantity' },
-        max: { $max: '$quantity' }
+        avgQuantity: { $avg: '$quantity' },
+        maxQuantity: { $max: '$quantity' },
+        avgMargin: { $avg: '$margin' },
+        maxMargin: { $max: '$margin' }
       }
     },
     {
       $project: {
         _id: 0,
         code: '$_id',
-        avg: { $round: '$avg' },
-        max: '$max'
+        avgQuantity: { $round: '$avgQuantity' },
+        maxQuantity: '$maxQuantity',
+        avgMargin: { $round: '$avgMargin' },
+        maxMargin: '$maxMargin'
       }
     }
   ])

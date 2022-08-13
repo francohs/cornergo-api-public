@@ -1,11 +1,11 @@
 const EmittedDtes = require('./model')
 const { mapBaseService } = require('../../base/service')
-const Bsale = require('../../apis/bsale')
+// const Bsale = require('../../apis/bsale')
+const Haulmer = require('../../apis/haulmer')
 const ClientsService = require('../clients/service')
 const ProductsService = require('../products/service')
 const SalesService = require('../sales/service')
 const SII = require('../../tools/sii')
-const moment = require('moment')
 
 module.exports = {
   ...mapBaseService(EmittedDtes),
@@ -61,16 +61,13 @@ module.exports = {
           changeAmount: pos.changeAmount,
 
           ted: null,
-
-          bsaleId: null,
-          pdfUrl: null,
-          xmlUrl: null
+          token: null
         }
       } else {
-        const dteBsale = await Bsale.postDte(pos)
+        const apiDte = await Haulmer.emitBoleta(pos.items)
 
         dte = {
-          number: dteBsale.number,
+          number: apiDte.number,
           dteType: SII.dteTypeCodes[pos.dteType],
           dteTypeName: pos.dteType,
           emissionDate: new Date(),
@@ -79,23 +76,19 @@ module.exports = {
 
           items: pos.items,
 
-          netAmount: dteBsale.netAmount,
-          taxAmount: dteBsale.taxAmount,
-          exemptAmount: dteBsale.exemptAmount,
-          totalAmount: dteBsale.totalAmount,
+          netAmount: apiDte.netAmount,
+          taxAmount: apiDte.taxAmount,
+          exemptAmount: apiDte.exemptAmount,
+          totalAmount: apiDte.totalAmount,
 
           pays: pos.pays,
           totalPay: pos.totalPay,
           changeAmount: pos.changeAmount,
 
-          ted: dteBsale.ted,
-
-          bsaleId: dteBsale.id,
-          pdfUrl: dteBsale.urlPdf,
-          xmlUrl: dteBsale.urlXml
+          ted: apiDte.ted,
+          token: apiDte.token
         }
       }
-
       let newDoc = new EmittedDtes(dte)
 
       if (newDoc.client) {

@@ -49,9 +49,7 @@ const schema = new Schema(
 
     ted: String,
 
-    bsaleId: Number,
-    pdfUrl: String,
-    xmlUrl: String
+    token: String
   },
   { timestamps: { createdAt: true, updatedAt: false } }
 )

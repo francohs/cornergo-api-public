@@ -50,7 +50,7 @@ const getInventory = async providerAlias => {
       let weekSale = weekSales.find(v => v.code == product.code)
       weekSale = weekSale ? weekSale.quantity : 0
       let weekSaleAvg = weekSalesAvg.find(v => v.code == product.code)
-      weekSaleAvg = weekSaleAvg ? weekSaleAvg.avg : 0
+      weekSaleAvg = weekSaleAvg ? weekSaleAvg.avgQuantity : 0
 
       product = {
         ...product,

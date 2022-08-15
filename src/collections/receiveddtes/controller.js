@@ -5,7 +5,7 @@ const getQueryDocs = async (req, res, next) => {
   try {
     const { query, select, sort, pagination } = req.body
 
-    let { docs, count } = await service.syncHaulmerDtesByDate(
+    let { docs, count } = await service.getQueryDocs(
       query,
       select,
       sort,

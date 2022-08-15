@@ -12,6 +12,8 @@ const prettyErrors = require('./config/prettyerrors')
 const server = require('./config/server')
 const errorsMiddleware = require('./middlewares/error')
 
+const ReceivedDtesService = require('./collections/receiveddtes/service')
+
 const app = express()
 
 app.use(cors())
@@ -24,5 +26,9 @@ app.use(errorsMiddleware)
 
 database.connect()
 prettyErrors.start()
+
+// ReceivedDtesService.syncHaulmerDtes()
+// setInterval(ReceivedDtesService.syncHaulmerDtes, 5 * 60 * 1000)
+
 server.listen(app)
 // es un test

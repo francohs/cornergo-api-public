@@ -7,8 +7,10 @@ const { HAULMER_APIKEY } = process.env
 
 const Haulmer = axios.create({
   baseURL: 'https://api.haulmer.com/v2/dte'
+  // baseURL: 'https://dev-api.haulmer.com/v2/dte'
 })
 Haulmer.defaults.headers.common['apikey'] = HAULMER_APIKEY
+// Haulmer.defaults.headers.common['apikey'] = '928e15a2d14d4a6292345f04960f4bd3' //dev
 
 const factura = {
   response: ['FOLIO'],
@@ -50,6 +52,12 @@ const boleta = {
         IndServicio: 3
       },
       Emisor: {
+        // RUTEmisor: '76795561-8',
+        // RznSocEmisor: 'HAULMER SPA',
+        // GiroEmisor:
+        //   'VENTA AL POR MENOR POR CORREO, POR INTERNET Y VIA TELEFONICA',
+        // DirOrigen: 'ARTURO PRAT 527   CURICO',
+        // CmnaOrigen: 'Curicó'
         RUTEmisor: '76260131-1',
         RznSocEmisor: 'SERVICIOS DE INGENIERIA BIGVISION SPA',
         GiroEmisor:
@@ -188,27 +196,32 @@ module.exports = {
       const Detalle = []
       let line = 1
       for (item of itemsBAT) {
-        const MontoItem = Math.round(item.price * item.quantity)
+        const itemAmount = item.price * item.quantity
 
         Detalle.push({
           NroLinDet: line,
           NmbItem: item.name,
           QtyItem: item.quantity,
           PrcItem: item.price,
-          MontoItem,
+          MontoItem: Math.round(itemAmount),
           IndExe: item.exempt
         })
         line++
 
         if (item.exempt) {
-          Totales.MntExe += MontoItem
+          Totales.MntExe += itemAmount
         } else {
-          const MntNeto = Math.round(MontoItem / 1.19)
+          const MntNeto = itemAmount / 1.19
           Totales.MntNeto += MntNeto
-          Totales.IVA += Math.round(MntNeto * 0.19)
+          Totales.IVA += MntNeto * 0.19
         }
-        Totales.MntTotal += Math.round(item.price * item.quantity)
+        Totales.MntTotal += item.price * item.quantity
       }
+
+      Totales.MntNeto = Math.round(Totales.MntNeto)
+      Totales.MntExe = Math.round(Totales.MntExe)
+      Totales.IVA = Math.round(Totales.IVA)
+      Totales.MntTotal = Math.round(Totales.MntTotal)
 
       boleta.dte.Detalle = Detalle
       boleta.dte.Encabezado.Totales = Totales
@@ -255,7 +268,7 @@ module.exports = {
       console.timeEnd('[getDte]')
 
       const dte = response.data.json
-      console.log(JSON.stringify(dte, null, 4))
+      // console.log(JSON.stringify(dte, null, 4))
       const { IdDoc, Emisor, Totales } = dte.Encabezado
 
       const emissionDate = new Date(
@@ -347,6 +360,8 @@ module.exports = {
         providerRut: Emisor.RUTEmisor,
 
         items,
+
+        hasXML: !!items.length,
 
         taxes,
         netAmount: Totales.MntNeto,

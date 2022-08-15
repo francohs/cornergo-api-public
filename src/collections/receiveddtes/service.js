@@ -1,4 +1,5 @@
 const Bsale = require('../../apis/bsale')
+const Haulmer = require('../../apis/haulmer')
 const { mapBaseService } = require('../../base/service')
 const ReceivedDtes = require('./model')
 const ProvidersService = require('../providers/service')
@@ -76,8 +77,6 @@ const insertXmlData = async (dte, xmlData) => {
     })
   }
 
-  const itemsDistinctAlias = []
-
   for (const Item of Documento.Detalle) {
     const newItem = {
       line: Item.NroLinDet,
@@ -124,6 +123,8 @@ const insertXmlData = async (dte, xmlData) => {
     providerRut: dte.providerRut,
     sku: { $in: skus }
   })
+
+  const itemsDistinctAlias = []
 
   for (item of dte.items) {
     let supply = await matchedSupplies.find(s => s.sku == item.sku)
@@ -270,6 +271,110 @@ const syncBsaleDte = async id => {
   }
 }
 
+const syncHaulmerDtesByDate = async (query, select, sort, pagination) => {
+  const haulmerDtes = await Haulmer.getDtes(query.date.value)
+  const dbDtes = await ReceivedDtesService.getQueryDocs(query, null, sort, null)
+
+  console.log('Sync DTEs:', `${dbDtes.count} / ${haulmerDtes.length}`)
+  const dbDtesWithoutXml = dbDtes.docs.filter(dte => dte.items.length)
+  console.log('Sync XML:', `${dbDtesWithoutXml.length} / ${dbDtes.count}`)
+
+  if (dbDtes.count < haulmerDtes.length || !dbDtesWithoutXml.length) {
+    const newDtes = []
+    for (haulmerDte of haulmerDtes) {
+      let existsDte = dbDtes.docs.find(dte => dte.number == haulmerDte.Folio)
+      if (existsDte) {
+        if (existsDte.items.length) {
+          continue
+        } else {
+          const newDte = await Haulmer.getDte(
+            existsDte.providerRut,
+            existsDte.number
+          )
+
+          if (newDte.items.length) {
+            newDte.hasXML = true
+            await ReceivedDtes.findByIdAndUpdate({ _id: existsDte._id }, newDte)
+
+            console.log(
+              `%s ${existsDte.providerName} ${existsDte.number}`,
+              chalk.blue('XML')
+            )
+          }
+
+          continue
+        }
+      } else {
+        const providerRut = `${haulmerDte.RUTEmisor}-${haulmerDte.DV}`
+
+        const provider = await ProvidersService.findDoc({
+          rut: providerRut
+        })
+
+        const newDte = await Haulmer.getDte(providerRut, haulmerDte.Folio)
+
+        if (newDte.items.length) newDte.hasXML = true
+
+        if (provider) {
+          newDte.providerId = provider._id
+          newDte.providerAlias = provider.alias
+
+          if (!newDte.expirationDate) {
+            newDte.expirationDate = moment(newDte.emissionDate).add(
+              provider.payTimeLimit,
+              'days'
+            )
+          }
+        }
+
+        const skus = newDte.items.reduce((acc, curr) => [...acc, curr.sku], [])
+        const matchedSupplies = await SuppliesService.findDocs({
+          providerRut,
+          sku: { $in: skus }
+        })
+
+        const itemsDistinctAlias = []
+
+        for (item of newDte.items) {
+          let supply = await matchedSupplies.find(s => s.sku == item.sku)
+
+          if (!supply) {
+            supply = await SuppliesService.createSupplyByItem(
+              newDte.provider,
+              newDte.providerAlias,
+              newDte.providerRut,
+              item
+            )
+          } else if (item.code) {
+            supply.code = item.code
+            supply.save()
+          } // provisorio
+
+          item.supply = supply._id
+          if (supply.providerAlias) {
+            itemsDistinctAlias.push(supply.providerAlias)
+          }
+        }
+
+        const inferedAlias = Statistic.getMode(itemsDistinctAlias)
+        newDte.providerAlias = inferedAlias || newDte.providerAlias
+
+        console.log(JSON.stringify(newDte, null, 4))
+
+        newDtes.push(newDte)
+      }
+    }
+    await ReceivedDtes.insertMany(newDtes, { ordered: false })
+    return await ReceivedDtesService.getQueryDocs(
+      query,
+      select,
+      sort,
+      pagination
+    )
+  }
+  return dbDtes
+}
+
 const getDoc = async id => {
   try {
     const receivedDte = await ReceivedDtes.findById(id)
@@ -369,6 +474,7 @@ const updateDocsForNewProvider = async newProvider => {
 
 module.exports = {
   ...ReceivedDtesService,
+  syncHaulmerDtesByDate,
   syncBsaleDtesByDate,
   syncBsaleDte,
   getDoc,

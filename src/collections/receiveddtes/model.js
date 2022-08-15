@@ -37,7 +37,7 @@ const Tax = new Schema(
 
 const schema = new Schema(
   {
-    number: Number,
+    number: { type: Number, unique: true },
     dteType: Number,
     dteTypeName: String,
 
@@ -59,7 +59,9 @@ const schema = new Schema(
     totalAmount: Number,
     paymentMethod: String,
 
-    bsaleId: { type: Number, unique: true },
+    hasXML: { typer: Boolean, default: false },
+
+    bsaleId: Number,
     pdfUrl: String,
     xmlUrl: String
   },

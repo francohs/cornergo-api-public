@@ -1,14 +1,14 @@
 const axios = require('axios')
 const moment = require('moment')
+const Sii = require('../tools/sii')
+const chalk = require('chalk')
 
 const { HAULMER_APIKEY } = process.env
 
 const Haulmer = axios.create({
   baseURL: 'https://api.haulmer.com/v2/dte'
-  // baseURL: 'https://dev-api.haulmer.com/v2/dte'
 })
 Haulmer.defaults.headers.common['apikey'] = HAULMER_APIKEY
-// Haulmer.defaults.headers.common['apikey'] = '928e15a2d14d4a6292345f04960f4bd3' //dev
 
 const factura = {
   response: ['FOLIO'],
@@ -50,12 +50,6 @@ const boleta = {
         IndServicio: 3
       },
       Emisor: {
-        // RUTEmisor: '76795561-8',
-        // RznSocEmisor: 'HAULMER SPA',
-        // GiroEmisor:
-        //   'VENTA AL POR MENOR POR CORREO, POR INTERNET Y VIA TELEFONICA',
-        // DirOrigen: 'ARTURO PRAT 527   CURICO',
-        // CmnaOrigen: 'Curicó'
         RUTEmisor: '76260131-1',
         RznSocEmisor: 'SERVICIOS DE INGENIERIA BIGVISION SPA',
         GiroEmisor:
@@ -67,6 +61,48 @@ const boleta = {
         RUTRecep: '66666666-6'
       }
     }
+  }
+}
+
+function logError(error) {
+  console.error(
+    '[HAULMER ERROR]',
+    error.response ? JSON.stringify(error.response.data, null, 4) : error
+  )
+  throw error
+}
+
+const getDtesByPage = async (date, page) => {
+  try {
+    console.time('[getDtes]')
+    const response = await Haulmer.post('document/received', {
+      Page: page,
+      TipoDTE: {
+        eq: 33
+      },
+      FchEmis: {
+        eq: date
+      }
+    })
+    console.timeEnd('[getDtes]')
+
+    if (!response.data) {
+      return {
+        currPage: 1,
+        lastPage: 1,
+        dtes: []
+      }
+    } else {
+      return {
+        currPage: response.data.current_page,
+        lastPage: response.data.last_page,
+        dtes: response.data.data
+      }
+    }
+  } catch (error) {
+    console.error(
+      error.response ? JSON.stringify(error.response.data, null, 4) : error
+    )
   }
 }
 
@@ -116,7 +152,7 @@ module.exports = {
         ted: response.data.TIMBRE
       }
     } catch (error) {
-      console.log(error.response ? error.response.data.error : error)
+      logError(error)
     }
   },
 
@@ -193,35 +229,23 @@ module.exports = {
         totalAmount: Totales.MntTotal
       }
     } catch (error) {
-      console.error(
-        '[HAULMER ERROR]',
-        error.response ? error.response.data : error
-      )
+      logError(error)
     }
   },
 
-  getDtes: async (date, page) => {
-    try {
-      console.time('[getDtes]')
-      const response = await Haulmer.post('document/received', {
-        Page: page,
-        TipoDTE: {
-          eq: 33
-        },
-        FchEmis: {
-          eq: date
-        }
-      })
-      console.timeEnd('[getDtes]')
-      const result = {
-        currPage: response.data.current_page,
-        lastPage: response.data.last_page,
-        dtes: response.data.data
-      }
-      return result
-    } catch (error) {
-      console.log(error.response ? error.response.data : error)
+  getDtes: async date => {
+    let page = 1
+    let dtesResponse = await getDtesByPage(date, page)
+    const haulmerDtes = dtesResponse.dtes
+    page++
+
+    while (page <= dtesResponse.lastPage) {
+      dtesResponse = await getDtesByPage(date, page)
+      haulmerDtes.push(...dtesResponse.dtes)
+      page++
     }
+
+    return haulmerDtes
   },
 
   getDte: async (rut, number) => {
@@ -229,9 +253,110 @@ module.exports = {
       console.time('[getDte]')
       const response = await Haulmer.get(`document/${rut}/33/${number}/json`)
       console.timeEnd('[getDte]')
-      // console.log(JSON.stringify(response.data, null, 4))
+
+      const dte = response.data.json
+      console.log(JSON.stringify(dte, null, 4))
+      const { IdDoc, Emisor, Totales } = dte.Encabezado
+
+      const emissionDate = new Date(
+        moment(IdDoc.FchEmis).add(4, 'hours').format('YYYY-MM-DD') +
+          'T04:00:00.000Z'
+      )
+      const expirationDate = IdDoc.FchVenc
+        ? new Date(
+            moment(IdDoc.FchVenc).add(4, 'hours').format('YYYY-MM-DD') +
+              'T04:00:00.000Z'
+          )
+        : null
+
+      const taxes = []
+      if (Totales.ImptoReten) {
+        Totales.ImptoReten.forEach(tax => {
+          taxes.push({
+            code: tax.TipoImp,
+            rate: Sii.taxes[tax.TipoImp] ? Sii.taxes[tax.TipoImp].rate : 1,
+            amount: tax.MontoImp
+          })
+        })
+      }
+
+      const items = []
+      if (dte.Detalle) {
+        for (const Item of dte.Detalle) {
+          const newItem = {
+            line: Item.NroLinDet,
+            sku: null,
+            code: null,
+            name: Item.NmbItem,
+            description: Item.DscItem,
+            quantity: Item.QtyItem,
+            unit: Item.UnmdItem,
+            discountRate: Item.DescuentoPct || 0,
+            discountAmount: Item.DescuentoMonto || 0,
+            netAmount: Item.PrcItem,
+            taxCode: Item.CodImpAdic,
+            taxRate: Sii.taxes[Item.CodImpAdic]
+              ? Sii.taxes[Item.CodImpAdic].rate
+              : 0,
+            taxAmount: Sii.taxes[Item.CodImpAdic]
+              ? parseInt(
+                  (Sii.taxes[Item.CodImpAdic].rate * Item.MontoItem) / 100
+                )
+              : 0,
+            exempt: Item.IndExe != undefined,
+            subtotal: Item.MontoItem
+          }
+
+          if (!(Item.CdgItem instanceof Array)) {
+            Item.CdgItem = [Item.CdgItem]
+          }
+
+          if (Item.CdgItem) {
+            newItem.sku = Item.CdgItem[0].VlrCodigo
+            const ean = Item.CdgItem.find(c =>
+              ['EAN', 'EAN13'].includes(c.TpoCodigo)
+            )
+            newItem.code = ean ? ean.VlrCodigo : null
+          } else {
+            newItem.sku = Item.NmbItem
+          }
+
+          items.push(newItem)
+        }
+
+        console.log(
+          `%s ${Emisor.RznSoc} ${IdDoc.Folio}`,
+          chalk.greenBright('NEW')
+        )
+      } else {
+        console.log(
+          `%s ${Emisor.RznSoc} ${IdDoc.Folio}`,
+          chalk.yellow('NO XML')
+        )
+      }
+
+      return {
+        number: IdDoc.Folio,
+        dteType: IdDoc.TipoDTE,
+        dteTypeName: Sii.dteTypeNames[IdDoc.TipoDTE],
+
+        emissionDate,
+        expirationDate,
+
+        providerName: Emisor.RznSoc,
+        providerRut: Emisor.RUTEmisor,
+
+        items,
+
+        taxes,
+        netAmount: Totales.MntNeto,
+        exemptAmount: Totales.MntExe,
+        ivaAmount: Totales.IVA,
+        totalAmount: Totales.MntTotal,
+        paymentMethod: Sii.paymentMethods[IdDoc.FmaPago] || 'Contado'
+      }
     } catch (error) {
-      console.log(error.response ? error.response.data : error)
+      logError(error)
     }
   }
 }

@@ -59,7 +59,7 @@ const schema = new Schema(
     totalAmount: Number,
     paymentMethod: String,
 
-    hasXML: { typer: Boolean, default: false },
+    hasXML: { type: Boolean, default: false },
 
     bsaleId: Number,
     pdfUrl: String,

@@ -1,7 +1,6 @@
 const axios = require('axios')
 const moment = require('moment')
 const Sii = require('../tools/sii')
-const chalk = require('chalk')
 
 const { HAULMER_APIKEY } = process.env
 
@@ -77,7 +76,7 @@ function logError(error) {
     '[HAULMER ERROR]',
     error.response ? JSON.stringify(error.response.data, null, 4) : error
   )
-  throw error
+  // throw error
 }
 
 const getDtesByPage = async (date, page) => {
@@ -85,9 +84,6 @@ const getDtesByPage = async (date, page) => {
     console.time('[getDtes]')
     const response = await Haulmer.post('document/received', {
       Page: page,
-      TipoDTE: {
-        eq: 33
-      },
       FchEmis: {
         eq: date
       }
@@ -249,22 +245,28 @@ module.exports = {
   getDtes: async date => {
     let page = 1
     let dtesResponse = await getDtesByPage(date, page)
-    const haulmerDtes = dtesResponse.dtes
-    page++
+    let haulmerDtes = []
 
-    while (page <= dtesResponse.lastPage) {
-      dtesResponse = await getDtesByPage(date, page)
-      haulmerDtes.push(...dtesResponse.dtes)
+    if (dtesResponse.dtes) {
+      haulmerDtes = dtesResponse.dtes
       page++
+
+      while (page <= dtesResponse.lastPage) {
+        dtesResponse = await getDtesByPage(date, page)
+        haulmerDtes.push(...dtesResponse.dtes)
+        page++
+      }
     }
 
     return haulmerDtes
   },
 
-  getDte: async (rut, number) => {
+  getDte: async (rut, dteType, number) => {
     try {
       console.time('[getDte]')
-      const response = await Haulmer.get(`document/${rut}/33/${number}/json`)
+      const response = await Haulmer.get(
+        `document/${rut}/${dteType}/${number}/json`
+      )
       console.timeEnd('[getDte]')
 
       const dte = response.data.json
@@ -280,10 +282,13 @@ module.exports = {
             moment(IdDoc.FchVenc).add(4, 'hours').format('YYYY-MM-DD') +
               'T04:00:00.000Z'
           )
-        : null
+        : emissionDate
 
       const taxes = []
       if (Totales.ImptoReten) {
+        if (!(Totales.ImptoReten instanceof Array)) {
+          Totales.ImptoReten = [Totales.ImptoReten]
+        }
         Totales.ImptoReten.forEach(tax => {
           taxes.push({
             code: tax.TipoImp,
@@ -320,11 +325,11 @@ module.exports = {
             subtotal: Item.MontoItem
           }
 
-          if (!(Item.CdgItem instanceof Array)) {
-            Item.CdgItem = [Item.CdgItem]
-          }
-
           if (Item.CdgItem) {
+            if (!(Item.CdgItem instanceof Array)) {
+              Item.CdgItem = [Item.CdgItem]
+            }
+
             newItem.sku = Item.CdgItem[0].VlrCodigo
             const ean = Item.CdgItem.find(c =>
               ['EAN', 'EAN13'].includes(c.TpoCodigo)
@@ -336,16 +341,6 @@ module.exports = {
 
           items.push(newItem)
         }
-
-        console.log(
-          `%s ${Emisor.RznSoc} ${IdDoc.Folio}`,
-          chalk.greenBright('NEW')
-        )
-      } else {
-        console.log(
-          `%s ${Emisor.RznSoc} ${IdDoc.Folio}`,
-          chalk.yellow('NO XML')
-        )
       }
 
       return {

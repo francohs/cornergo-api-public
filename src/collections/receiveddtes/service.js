@@ -23,16 +23,55 @@ async function getDocsByDate(date) {
   })
 }
 
+async function insertSupplies(dte) {
+  const skus = dte.items.reduce((acc, curr) => [...acc, curr.sku], [])
+  const matchedSupplies = await SuppliesService.findDocs({
+    providerRut: dte.providerRut,
+    sku: { $in: skus }
+  })
+
+  const itemsDistinctAlias = []
+
+  for (item of dte.items) {
+    let supply = await matchedSupplies.find(s => s.sku == item.sku)
+
+    if (!supply) {
+      supply = await SuppliesService.createSupplyByItem(
+        dte.provider,
+        dte.providerAlias,
+        dte.providerRut,
+        item
+      )
+    } else if (item.code) {
+      supply.code = item.code
+      supply.save()
+    } // provisorio
+
+    item.supply = supply._id
+    if (supply.providerAlias) {
+      itemsDistinctAlias.push(supply.providerAlias)
+    }
+  }
+
+  const inferedAlias = Statistic.getMode(itemsDistinctAlias)
+  if (inferedAlias) dte.providerAlias = inferedAlias
+
+  return dte
+}
+
 async function syncHaulmerDtesByDate(date) {
   console.log({ date })
   const haulmerDtes = await Haulmer.getDtes(date)
   const dbDtes = await getDocsByDate(date)
 
   console.log('Sync DTEs:', `${dbDtes.length} / ${haulmerDtes.length}`)
-  const dbDtesWithoutXml = dbDtes.filter(dte => dte.items.length)
-  console.log('Sync XML:', `${dbDtesWithoutXml.length} / ${dbDtes.length}`)
+  const dbDtesWithoutXml = dbDtes.filter(dte => !dte.items.length)
+  console.log(
+    'Sync XML:',
+    `${dbDtes.length - dbDtesWithoutXml.length} / ${dbDtes.length}`
+  )
 
-  if (dbDtes.length < haulmerDtes.length || !dbDtesWithoutXml.length) {
+  if (dbDtes.length < haulmerDtes.length || dbDtesWithoutXml.length) {
     const newDtes = []
     for (haulmerDte of haulmerDtes) {
       let existsDte = dbDtes.find(dte => dte.number == haulmerDte.Folio)
@@ -40,12 +79,15 @@ async function syncHaulmerDtesByDate(date) {
         if (existsDte.items.length) {
           continue
         } else {
-          const newDte = await Haulmer.getDte(
+          let newDte = await Haulmer.getDte(
             existsDte.providerRut,
+            existsDte.dteType,
             existsDte.number
           )
 
           if (newDte.items.length) {
+            newDte = await insertSupplies(newDte)
+
             await ReceivedDtes.findByIdAndUpdate({ _id: existsDte._id }, newDte)
 
             console.log(
@@ -63,10 +105,14 @@ async function syncHaulmerDtesByDate(date) {
           rut: providerRut
         })
 
-        const newDte = await Haulmer.getDte(providerRut, haulmerDte.Folio)
+        let newDte = await Haulmer.getDte(
+          providerRut,
+          haulmerDte.TipoDTE,
+          haulmerDte.Folio
+        )
 
         if (provider) {
-          newDte.providerId = provider._id
+          newDte.provider = provider._id
           newDte.providerAlias = provider.alias
 
           if (!newDte.expirationDate) {
@@ -77,39 +123,21 @@ async function syncHaulmerDtesByDate(date) {
           }
         }
 
-        const skus = newDte.items.reduce((acc, curr) => [...acc, curr.sku], [])
-        const matchedSupplies = await SuppliesService.findDocs({
-          providerRut,
-          sku: { $in: skus }
-        })
+        if (newDte.items.length) {
+          newDte = await insertSupplies(newDte)
 
-        const itemsDistinctAlias = []
-
-        for (item of newDte.items) {
-          let supply = await matchedSupplies.find(s => s.sku == item.sku)
-
-          if (!supply) {
-            supply = await SuppliesService.createSupplyByItem(
-              newDte.provider,
-              newDte.providerAlias,
-              newDte.providerRut,
-              item
-            )
-          } else if (item.code) {
-            supply.code = item.code
-            supply.save()
-          } // provisorio
-
-          item.supply = supply._id
-          if (supply.providerAlias) {
-            itemsDistinctAlias.push(supply.providerAlias)
-          }
+          console.log(
+            `%s ${newDte.providerName} ${newDte.number}`,
+            chalk.greenBright('NEW')
+          )
+        } else {
+          console.log(
+            `%s ${newDte.providerName} ${newDte.number}`,
+            chalk.yellow('NO XML')
+          )
         }
 
-        const inferedAlias = Statistic.getMode(itemsDistinctAlias)
-        newDte.providerAlias = inferedAlias || newDte.providerAlias
-
-        console.log(JSON.stringify(newDte, null, 4))
+        // console.log(JSON.stringify(newDte, null, 4))
 
         newDtes.push(newDte)
       }
@@ -119,12 +147,15 @@ async function syncHaulmerDtesByDate(date) {
 }
 
 async function syncHaulmerDtes() {
+  console.log(new Date().toString())
   let days = 2
   while (days >= 0) {
     const date = moment().subtract(days, 'day').format('YYYY-MM-DD')
     await syncHaulmerDtesByDate(date)
     days--
   }
+
+  // await syncHaulmerDtesByDate('2022-08-17')
 }
 
 const getDoc = async id => {
@@ -220,7 +251,7 @@ const replaceDoc = async (id, doc) => {
 const updateDocsForNewProvider = async newProvider => {
   await ReceivedDtes.updateMany(
     { providerRut: newProvider.rut },
-    { providerId: newProvider._id, providerAlias: newProvider.alias }
+    { provider: newProvider._id, providerAlias: newProvider.alias }
   )
 }
 
@@ -232,6 +263,7 @@ module.exports = {
   replaceDoc,
   updateDocsForNewProvider,
   filterDtesByAdmin: dtes => {
+    console.log(dtes)
     return dtes.filter(dte => dte.provider)
   }
 }

@@ -1,7 +1,7 @@
 const { mapBaseService } = require('../../base/service')
 const Products = require('./model')
 const SalesService = require('../sales/service')
-const UpdatesService = require('../updates/service')
+const ProductsUpdatesService = require('../productsupdates/service')
 const moment = require('moment')
 
 const ProductsService = mapBaseService(Products)
@@ -161,15 +161,15 @@ module.exports = {
       if (field == 'stock') {
         mod.lastStockUpdate = new Date()
       }
-      const doc = await Products.findByIdAndUpdate(id, mod).lean()
-      await UpdatesService.createDoc(user, store, id, field, doc, mod)
+      const product = await Products.findByIdAndUpdate(id, mod).lean()
+      await ProductsUpdatesService.createDoc(user, product, mod)
 
-      doc[field] = mod[field]
+      product[field] = mod[field]
       if (field == 'stock') {
-        doc.lastStockUpdate = mod.lastStockUpdate
+        product.lastStockUpdate = mod.lastStockUpdate
       }
 
-      return doc
+      return product
     } catch (error) {
       throw error
     }

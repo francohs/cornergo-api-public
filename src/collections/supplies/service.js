@@ -19,7 +19,7 @@ const createSupplyByItem = async (
       product: null,
       productCode: null,
       name: item.name,
-      unit: item.unit,
+      unit: 'UND',
       netAmount: item.netAmount,
       taxCode: item.taxCode,
       taxRate: item.taxRate,

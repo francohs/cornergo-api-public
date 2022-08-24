@@ -148,8 +148,8 @@ async function syncHaulmerDtesByDate(date) {
 
 async function syncHaulmerDtes() {
   console.log(new Date().toString())
-  let days = 2
-  while (days >= 0) {
+  let days = 4
+  while (days >= -1) {
     const date = moment().subtract(days, 'day').format('YYYY-MM-DD')
     await syncHaulmerDtesByDate(date)
     days--

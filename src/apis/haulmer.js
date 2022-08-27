@@ -247,7 +247,7 @@ module.exports = {
     let dtesResponse = await getDtesByPage(date, page)
     let haulmerDtes = []
 
-    if (dtesResponse.dtes) {
+    if (dtesResponse && dtesResponse.dtes) {
       haulmerDtes = dtesResponse.dtes
       page++
 

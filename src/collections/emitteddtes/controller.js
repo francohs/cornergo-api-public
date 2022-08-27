@@ -14,5 +14,16 @@ module.exports = {
     } catch (error) {
       next(error)
     }
+  },
+
+  getSalesByDate: async (req, res, next) => {
+    try {
+      const { date } = req.query
+      const response = await service.getSalesByDate(date)
+
+      res.status(200).send(response)
+    } catch (error) {
+      next(error)
+    }
   }
 }

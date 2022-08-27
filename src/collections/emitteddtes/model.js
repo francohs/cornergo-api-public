@@ -42,6 +42,7 @@ const schema = new Schema(
     taxAmount: Number,
     exemptAmount: Number,
     totalAmount: Number,
+    totalMargin: Number,
 
     pays: [Pay],
     totalPay: Number,

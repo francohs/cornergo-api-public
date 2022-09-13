@@ -204,9 +204,9 @@ module.exports = {
   getPayments,
 
   getSalesByDate: async date => {
-    const openDate = new Date(date + 'T04:00:00.000Z')
+    const openDate = new Date(date + 'T03:00:00.000Z')
     const closeDate = new Date(
-      moment(date).add(1, 'day').format('YYYY-MM-DD') + 'T03:59:59.999Z'
+      moment(date).add(1, 'day').format('YYYY-MM-DD') + 'T02:59:59.999Z'
     )
 
     const totals = await getPayments({ openDate, closeDate })

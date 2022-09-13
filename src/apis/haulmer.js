@@ -274,13 +274,13 @@ module.exports = {
       const { IdDoc, Emisor, Totales } = dte.Encabezado
 
       const emissionDate = new Date(
-        moment(IdDoc.FchEmis).add(4, 'hours').format('YYYY-MM-DD') +
-          'T04:00:00.000Z'
+        moment(IdDoc.FchEmis).add(3, 'hours').format('YYYY-MM-DD') +
+          'T03:00:00.000Z'
       )
       const expirationDate = IdDoc.FchVenc
         ? new Date(
-            moment(IdDoc.FchVenc).add(4, 'hours').format('YYYY-MM-DD') +
-              'T04:00:00.000Z'
+            moment(IdDoc.FchVenc).add(3, 'hours').format('YYYY-MM-DD') +
+              'T03:00:00.000Z'
           )
         : emissionDate
 

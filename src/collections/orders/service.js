@@ -68,9 +68,10 @@ async function getDoc(providerId) {
         let weekSale = Math.ceil(product.weekSale * 1.3)
         let orderQuantity =
           weekSale > product.showcase ? weekSale : product.showcase
+        let stock = product.stock >= 0 ? product.stock : 0
 
         supply.orderQuantity = Math.ceil(
-          (orderQuantity - product.stock) / supply.packageQuantity
+          (orderQuantity - stock) / supply.packageQuantity
         )
       }
 
@@ -98,5 +99,35 @@ async function getDoc(providerId) {
 module.exports = {
   ...mapBaseService(Orders),
   getDocs,
-  getDoc
+  getDoc,
+  createDoc: async doc => {
+    try {
+      const query = {
+        providerAlias: doc.providerAlias,
+        createdAt: {
+          $gte: new Date(moment().format('YYYY-MM-DD') + 'T03:00:00.000Z'),
+          $lte: new Date(
+            moment().add(1, 'day').format('YYYY-MM-DD') + 'T02:59:59.999Z'
+          )
+        }
+      }
+      const newDoc = await Orders.findOneAndUpdate(query, doc, { upsert: true })
+
+      for (item of doc.items) {
+        ProductsService.replaceDoc(item.product._id, {
+          lastOrdered: {
+            providerAlias: doc.providerAlias,
+            quantity: item.quantity,
+            unit: item.supply.unit,
+            packageQuantity: item.supply.packageQuantity,
+            updatedAt: new Date()
+          }
+        })
+      }
+
+      return newDoc
+    } catch (error) {
+      throw error
+    }
+  }
 }

@@ -17,8 +17,8 @@ const ReceivedDtesService = mapBaseService(ReceivedDtes)
 async function getDocsByDate(date) {
   return await ReceivedDtes.find({
     emissionDate: {
-      $gte: date + 'T04:00:00.000Z',
-      $lte: moment(date).add(1, 'day').format('YYYY-MM-DD') + 'T03:59:59.999Z'
+      $gte: date + 'T03:00:00.000Z',
+      $lte: moment(date).add(1, 'day').format('YYYY-MM-DD') + 'T02:59:59.999Z'
     }
   })
 }
@@ -148,7 +148,7 @@ async function syncHaulmerDtesByDate(date) {
 
 async function syncHaulmerDtes() {
   console.log(new Date().toString())
-  let days = 4
+  let days = 5
   while (days >= -1) {
     const date = moment().subtract(days, 'day').format('YYYY-MM-DD')
     await syncHaulmerDtesByDate(date)
@@ -191,11 +191,6 @@ const replaceDoc = async (id, doc) => {
         supply.packageQuantity = supply.multipler
       }
 
-      supply.lastReceive = {
-        quantity: supply.units,
-        date: doc.receptionDate
-      }
-
       if (supply.autoCost) {
         supply.shippingCost = supply.calcShippingCost
       }
@@ -205,7 +200,13 @@ const replaceDoc = async (id, doc) => {
           product.providers.push(supply.providerAlias)
         }
 
-        product.lastReceive = doc.receptionDate
+        product.lastReceived = {
+          providerAlias: supply.providerAlias,
+          quantity: item.quantity,
+          unit: supply.unit,
+          packageQuantity: supply.packageQuantity,
+          updatedAt: doc.receptionDate
+        }
 
         product.cost = supply.cost
         if (supply.autoCost) {
@@ -218,7 +219,7 @@ const replaceDoc = async (id, doc) => {
         }
 
         if (product.autoPrice) {
-          console.log(product.name, product.price, product.calcPrice)
+          // console.log(product.name, product.price, product.calcPrice)
           if (product.price != product.calcPrice) {
             await UpdatesService.createDoc(
               null,

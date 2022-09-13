@@ -85,7 +85,7 @@ async function syncHaulmerDtesByDate(date) {
             existsDte.number
           )
 
-          if (newDte.items.length) {
+          if (newDte.items && newDte.items.length) {
             newDte = await insertSupplies(newDte)
 
             await ReceivedDtes.findByIdAndUpdate({ _id: existsDte._id }, newDte)

@@ -27,8 +27,8 @@ app.use(errorsMiddleware)
 database.connect()
 prettyErrors.start()
 
-ReceivedDtesService.syncHaulmerDtes()
-setInterval(ReceivedDtesService.syncHaulmerDtes, 60 * 60 * 1000)
+// ReceivedDtesService.syncHaulmerDtes()
+// setInterval(ReceivedDtesService.syncHaulmerDtes, 60 * 60 * 1000)
 
 server.listen(app)
 // es un test

@@ -112,6 +112,7 @@ module.exports = {
         }
       }
       const newDoc = await Orders.findOneAndUpdate(query, doc, { upsert: true })
+      const today = new Date()
 
       for (item of doc.items) {
         ProductsService.replaceDoc(item.product._id, {
@@ -120,7 +121,13 @@ module.exports = {
             quantity: item.quantity,
             unit: item.supply.unit,
             packageQuantity: item.supply.packageQuantity,
-            updatedAt: new Date()
+            updatedAt: today
+          }
+        })
+        SuppliesService.replaceDoc(item.supply._id, {
+          lastOrdered: {
+            quantity: item.quantity,
+            updatedAt: today
           }
         })
       }

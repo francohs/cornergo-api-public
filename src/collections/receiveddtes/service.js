@@ -195,6 +195,11 @@ const replaceDoc = async (id, doc) => {
         supply.shippingCost = supply.calcShippingCost
       }
 
+      supply.lastReceived = {
+        quantity: item.quantity,
+        updatedAt: doc.receptionDate
+      }
+
       if (product) {
         if (!product.providers.includes(supply.providerAlias)) {
           product.providers.push(supply.providerAlias)

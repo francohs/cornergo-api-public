@@ -4,6 +4,14 @@ const { ObjectId } = Schema.Types
 
 const modelName = 'supplies'
 
+const OrderItem = new Schema(
+  {
+    quantity: { type: Number, default: 1 },
+    updatedAt: { type: Date, default: Date.now }
+  },
+  { _id: false }
+)
+
 const schema = new Schema(
   {
     provider: { type: ObjectId, ref: 'providers' },
@@ -25,6 +33,8 @@ const schema = new Schema(
     netAmount: { type: Number },
     taxCode: { type: Number },
     exempt: { type: Boolean, default: false },
+    lastOrdered: OrderItem,
+    lastReceived: OrderItem,
     active: { type: Boolean, default: true }
   },
   { timestamps: true }

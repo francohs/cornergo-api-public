@@ -148,7 +148,7 @@ module.exports = {
   findDoc: async equal => {
     try {
       return await Products.findOne(equal).select(
-        'code name stock price exempt cost batPrice'
+        'code name stock price pack exempt cost batPrice'
       )
     } catch (error) {
       throw error
@@ -177,6 +177,7 @@ module.exports = {
 
   addSale: async item => {
     try {
+      console.log(item.product, item.quantity, item.pack)
       if (item.pack && item.pack.length) {
         for (itemPack of item.pack) {
           let quantity = item.quantity * itemPack.quantity
@@ -185,6 +186,7 @@ module.exports = {
             $set: { lastSale: new Date() }
           })
         }
+
         await Products.findByIdAndUpdate(item.product, {
           $inc: { totalSales: item.quantity },
           $set: { lastSale: new Date() }

@@ -97,6 +97,26 @@ module.exports = {
     try {
       let dte
 
+      let totalMargin = 0
+      for (item of pos.items) {
+        ProductsService.addSale(item)
+
+        const total = Math.round(item.price * item.quantity)
+        const margin = total - item.cost * item.quantity
+        totalMargin += margin
+
+        SalesService.createDoc({
+          product: item.product,
+          code: item.code,
+          name: item.name,
+          quantity: item.quantity,
+          cost: item.cost,
+          price: item.price,
+          total,
+          margin
+        })
+      }
+
       if (pos.client && pos.client.dteType == 'Interno') {
         dte = {
           number: null,
@@ -130,7 +150,7 @@ module.exports = {
             (acc, curr) => acc + Math.round(curr.price * curr.quantity),
             0
           ),
-          totalMargin: 0,
+          totalMargin,
 
           pays: pos.pays,
           totalPay: pos.totalPay,
@@ -141,26 +161,6 @@ module.exports = {
         }
       } else {
         const apiDte = await Haulmer.emitBoleta(pos.items)
-
-        let totalMargin = 0
-        for (item of pos.items) {
-          ProductsService.addSale(item)
-
-          const total = Math.round(item.price * item.quantity)
-          const margin = total - item.cost * item.quantity
-          totalMargin += margin
-
-          SalesService.createDoc({
-            product: item.product,
-            code: item.code,
-            name: item.name,
-            quantity: item.quantity,
-            cost: item.cost,
-            price: item.price,
-            total,
-            margin
-          })
-        }
 
         dte = {
           number: apiDte.number,

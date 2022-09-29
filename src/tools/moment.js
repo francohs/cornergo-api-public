@@ -22,5 +22,11 @@ module.exports = {
   },
   getExpirationDate: (unix, limitDays) => {
     return moment.unix(unix).add(limitDays, 'days').toDate()
+  },
+  getMongoDateQuery: date => {
+    return {
+      $gte: moment(date).format('YYYY-MM-DD') + 'T03:00:00.000Z',
+      $lte: moment(date).add(1, 'day').format('YYYY-MM-DD') + 'T02:59:59.999Z'
+    }
   }
 }

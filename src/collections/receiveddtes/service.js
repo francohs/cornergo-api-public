@@ -1,25 +1,21 @@
-const Bsale = require('../../apis/bsale')
 const Haulmer = require('../../apis/haulmer')
 const { mapBaseService } = require('../../base/service')
 const ReceivedDtes = require('./model')
 const ProvidersService = require('../providers/service')
 const SuppliesService = require('../supplies/service')
 const ProductsService = require('../products/service')
-const CompaniesService = require('../companies/service')
+const OrdersService = require('../orders/service')
 const UpdatesService = require('../updates/service')
-const Sii = require('../../tools/sii')
 const Statistic = require('../../tools/statistic')
 const moment = require('moment')
+const momentTool = require('../../tools/moment')
 const chalk = require('chalk')
 
 const ReceivedDtesService = mapBaseService(ReceivedDtes)
 
 async function getDocsByDate(date) {
   return await ReceivedDtes.find({
-    emissionDate: {
-      $gte: date + 'T03:00:00.000Z',
-      $lte: moment(date).add(1, 'day').format('YYYY-MM-DD') + 'T02:59:59.999Z'
-    }
+    emissionDate: momentTool.getMongoDateQuery(date)
   })
 }
 
@@ -168,7 +164,63 @@ const getDoc = async id => {
       .populate('provider')
       .lean()
 
-    return receivedDte
+    const othersDtes = await ReceivedDtes.find({
+      providerAlias: receivedDte.providerAlias,
+      emissionDate: momentTool.getMongoDateQuery(receivedDte.emissionDate)
+    })
+
+    const receivedItems = []
+    for (dte of othersDtes) {
+      for (item of dte.items) {
+        receivedItems.push({
+          sku: item.sku,
+          name: item.name,
+          quantity: item.quantity,
+          unit: item.unit
+        })
+      }
+    }
+
+    const lastOrder = await OrdersService.getLastOrder(receivedDte.provider._id)
+
+    const noReceivedItems = []
+    const noOrderedItems = []
+
+    if (lastOrder) {
+      const orderedItems = lastOrder.items.reduce((acc, item) => {
+        return [
+          ...acc,
+          {
+            sku: item.supply.sku,
+            name: item.supply.name,
+            quantity: item.quantity,
+            unit: item.supply.unit
+          }
+        ]
+      }, [])
+
+      for (orderedItem of orderedItems) {
+        if (
+          !receivedItems.find(
+            receivedItem => receivedItem.sku == orderedItem.sku
+          )
+        ) {
+          noReceivedItems.push(orderedItem)
+        }
+      }
+      for (receivedItem of receivedItems) {
+        if (
+          !orderedItems.find(
+            orderedItem => receivedItem.sku == orderedItem.sku
+          ) &&
+          receivedItem.sku != '9999'
+        ) {
+          noOrderedItems.push(receivedItem)
+        }
+      }
+    }
+
+    return { ...receivedDte, noReceivedItems, noOrderedItems }
   } catch (error) {
     throw error
   }
@@ -261,6 +313,10 @@ const updateDocsForNewProvider = async newProvider => {
   )
 }
 
+function filterDtesByAdmin(dtes) {
+  return dtes.filter(dte => dte.provider)
+}
+
 module.exports = {
   ...ReceivedDtesService,
   syncHaulmerDtes,
@@ -268,8 +324,5 @@ module.exports = {
   getDoc,
   replaceDoc,
   updateDocsForNewProvider,
-  filterDtesByAdmin: dtes => {
-    console.log(dtes)
-    return dtes.filter(dte => dte.provider)
-  }
+  filterDtesByAdmin
 }

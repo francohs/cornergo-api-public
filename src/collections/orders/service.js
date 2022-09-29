@@ -10,11 +10,18 @@ async function getDocs() {
   return await ProvidersService.getDocsByDayOrder()
 }
 
+async function getLastOrder(providerId) {
+  const lastOrder = await Orders.find({ provider: providerId })
+    .limit(1)
+    .sort({ createdAt: -1 })
+  return lastOrder[0] || null
+}
+
 async function getDoc(providerId) {
   try {
-    const orders = await Orders.find({ provider: providerId })
-      .limit(1)
-      .sort({ createdAt: -1 })
+    // const orders = await Orders.find({ provider: providerId })
+    //   .limit(1)
+    //   .sort({ createdAt: -1 })
 
     const provider = await ProvidersService.getDoc(providerId)
     const products = await ProductsService.getProductsByProvider(provider.alias)
@@ -100,6 +107,7 @@ module.exports = {
   ...mapBaseService(Orders),
   getDocs,
   getDoc,
+  getLastOrder,
   createDoc: async doc => {
     try {
       const query = {

@@ -37,7 +37,7 @@ const Tax = new Schema(
 
 const schema = new Schema(
   {
-    number: { type: Number, unique: true },
+    number: { type: Number }, // crear number, orividerRut index unique
     dteType: Number,
     dteTypeName: String,
 
@@ -67,5 +67,7 @@ const schema = new Schema(
   },
   { timestamps: true }
 )
+
+schema.index({ number: 1, providerRut: 1 }, { unique: true })
 
 module.exports = mongoose.model(modelName, schema, modelName)

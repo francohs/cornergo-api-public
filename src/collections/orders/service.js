@@ -45,13 +45,17 @@ async function getDoc(providerId) {
         ...product,
         weekSale,
         weekSaleAvg,
+        weekMargin: weekSale * (product.price - product.cost),
         marginAvg
       }
 
       const lastSaleDiff = moment().diff(product.lastSale, 'days')
       const lastUpdateDiff = moment().diff(product.lastStockUpdate, 'days')
 
-      if (product.stock < 0 || lastSaleDiff > 8) {
+      if (
+        product.stock < 0 ||
+        (product.stock > 0 && lastSaleDiff > product.rotation)
+      ) {
         if (!product.lastStockUpdate || lastUpdateDiff > 3) {
           checkStock.push(product)
           continue
@@ -68,7 +72,7 @@ async function getDoc(providerId) {
 
     for (product of order) {
       product.supplies = supplies.filter(
-        s => s.product == product._id.toString()
+        s => s.product == product._id.toString() && s.active
       )
 
       for (supply of product.supplies) {
@@ -77,9 +81,14 @@ async function getDoc(providerId) {
           weekSale > product.showcase ? weekSale : product.showcase
         let stock = product.stock >= 0 ? product.stock : 0
 
-        supply.orderQuantity = Math.ceil(
-          (orderQuantity - stock) / supply.packageQuantity
-        )
+        orderQuantity = orderQuantity - stock
+
+        orderQuantity =
+          product.maximum && orderQuantity > product.maximum
+            ? product.maximum - stock
+            : orderQuantity
+
+        supply.orderQuantity = Math.ceil(orderQuantity / supply.packageQuantity)
       }
 
       // se queda con el supply de menos costo

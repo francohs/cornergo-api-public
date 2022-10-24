@@ -62,7 +62,10 @@ const getInventory = async providerAlias => {
 
       // agreggar !weekSale a la logica la semana siguiente
 
-      if (product.stock < 0 || lastSaleDiff > 8) {
+      if (
+        product.stock < 0 ||
+        (product.stock > 0 && lastSaleDiff > product.rotation)
+      ) {
         const lastUpdateDiff = moment().diff(product.lastStockUpdate, 'days')
 
         if (!product.lastStockUpdate || lastUpdateDiff > 3) {

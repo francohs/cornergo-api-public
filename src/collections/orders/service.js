@@ -63,6 +63,9 @@ async function getDoc(providerId) {
       }
 
       if (product.stock < weekSale || product.stock < product.showcase) {
+        if (product.maximum && product.stock >= product.maximum) {
+          continue
+        }
         order.push(item)
         orderIds.push(item._id)
       }
@@ -80,6 +83,7 @@ async function getDoc(providerId) {
         let orderQuantity =
           weekSale > product.showcase ? weekSale : product.showcase
         let stock = product.stock >= 0 ? product.stock : 0
+        orderQuantity = product.maximum ? product.maximum : orderQuantity
 
         orderQuantity = orderQuantity - stock
 

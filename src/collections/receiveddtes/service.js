@@ -38,10 +38,11 @@ async function insertSupplies(dte) {
         dte.providerRut,
         item
       )
-    } else if (item.code) {
-      supply.code = item.code
-      supply.save()
-    } // provisorio
+    }
+    // else if (item.code) {
+    //   supply.code = item.code
+    //   supply.save()
+    // } // provisorio
 
     item.supply = supply._id
     if (supply.providerAlias) {

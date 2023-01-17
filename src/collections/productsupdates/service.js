@@ -1,10 +1,11 @@
 const ProductsUpdates = require('./model')
-const Products = require('../products/model')
 const { mapBaseService } = require('../../base/service')
 const moment = require('moment')
 
+const ProductsUpdatesService = mapBaseService(ProductsUpdates)
+
 module.exports = {
-  ...mapBaseService(ProductsUpdates),
+  ...ProductsUpdatesService,
 
   createDoc: async (user, product, mod) => {
     try {

@@ -163,7 +163,9 @@ module.exports = {
         mod.lastStockUpdate = new Date()
       }
       const product = await Products.findByIdAndUpdate(id, mod).lean()
-      await ProductsUpdatesService.createDoc(user, product, mod)
+      if (field != 'lastStockUpdate') {
+        await ProductsUpdatesService.createDoc(user, product, mod)
+      }
 
       product[field] = mod[field]
       if (field == 'stock') {

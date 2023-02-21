@@ -10,7 +10,7 @@
     "deploy": "git push heroku main"
   },
   "engines": {
-    "node": "16.x"
+    "node": "18.x"
   },
   "dependencies": {
     "@sendgrid/mail": "^7.6.1",

@@ -75,7 +75,7 @@ async function getDoc(providerId) {
 
     for (product of order) {
       product.supplies = supplies.filter(
-        s => s.product == product._id.toString() && s.active
+        s => s.product == product._id.toString() //&& s.active
       )
 
       for (supply of product.supplies) {

@@ -1,9 +1,9 @@
 const Orders = require('./model')
+const ReceivedDtes = require('../receiveddtes/model')
 const ProvidersService = require('../providers/service')
 const ProductsService = require('../products/service')
 const SalesService = require('../sales/service')
 const SuppliesService = require('../supplies/service')
-const ReceivedDtesService = require('../receiveddtes/service')
 const { mapBaseService } = require('../../base/service')
 const moment = require('moment')
 
@@ -23,10 +23,14 @@ async function getDoc(providerId) {
     const provider = await ProvidersService.getDoc(providerId)
     const products = await ProductsService.getProductsByProvider(provider.alias)
 
-    console.log(
-      'NO RECIBIDOS:',
-      await ReceivedDtesService.countNotReceived(provider.alias)
-    )
+    const notReceivedDtes = await ReceivedDtes.find({
+      providerAlias: provider.alias,
+      emissionDate: { $gte: moment().subtract(1, 'week') },
+      receptionDate: { $exists: false },
+      dteType: 33
+    }).count()
+
+    console.log('NO RECIBIDOS:', notReceivedDtes)
 
     const codes = products.reduce((p, c) => [...p, c.code], [])
     const weekSales = await SalesService.getProductsSales(codes, 'week')

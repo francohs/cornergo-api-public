@@ -37,7 +37,7 @@ const schema = new Schema(
     lastReceived: OrderItem,
     showcase: { type: Number, default: 3 },
     minimum: { type: Number, default: 3 },
-    rotation: { type: Number, default: 8 },
+    rotation: { type: Number, default: 15 },
     maximum: { type: Number, default: 0 },
     cost: { type: Number, default: 0 },
     taxCode: { type: Number },

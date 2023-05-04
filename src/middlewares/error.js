@@ -1,7 +1,7 @@
 const chalk = require('chalk')
 
 const errorsMiddleware = (error, req, res, next) => {
-  console.log(error.name)
+  console.error(`[[${error.name}]]`)
   const status = error.status || 500
 
   if (['Error', 'TypeError', 'ReferenceError'].includes(error.name)) {
@@ -9,7 +9,7 @@ const errorsMiddleware = (error, req, res, next) => {
   }
 
   if (error.name == 'AxiosError') {
-    console.log(`[%s] ${error.response.data.error}`, chalk.red('BsaleError'))
+    console.log(`[%s] ${error.response.data.error}`, chalk.red('HaulmerError'))
   }
 
   console.log(`[%s] ${error.message}`, chalk.red(error.name))

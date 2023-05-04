@@ -19,6 +19,15 @@ async function getDocsByDate(date) {
   })
 }
 
+async function countNotReceived(providerAlias) {
+  return await ReceivedDtes.find({
+    providerAlias,
+    emissionDate: { $gte: moment().subtract(1, 'week') },
+    receptionDate: { $exists: false },
+    dteType: 33
+  }).count()
+}
+
 async function insertSupplies(dte) {
   const skus = dte.items.reduce((acc, curr) => [...acc, curr.sku], [])
   const matchedSupplies = await SuppliesService.findDocs({
@@ -151,8 +160,6 @@ async function syncHaulmerDtes() {
     await syncHaulmerDtesByDate(date)
     days--
   }
-
-  // await syncHaulmerDtesByDate('2022-08-17')
 }
 
 const getDoc = async id => {
@@ -254,7 +261,10 @@ const replaceDoc = async (id, doc) => {
       }
 
       if (product) {
-        if (!product.providers.includes(supply.providerAlias)) {
+        if (
+          supply.providerAlias &&
+          !product.providers.includes(supply.providerAlias)
+        ) {
           product.providers.push(supply.providerAlias)
         }
 
@@ -321,6 +331,7 @@ function filterDtesByAdmin(dtes) {
 module.exports = {
   ...ReceivedDtesService,
   syncHaulmerDtes,
+  countNotReceived,
   syncHaulmerDtesByDate,
   getDoc,
   replaceDoc,

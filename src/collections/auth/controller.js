@@ -14,9 +14,9 @@ const login = async (req, res, next) => {
       user.password
     )
     if (!isPasswordMatch) return next(new Error('IncorrectPassword'))
+    if (!user.active) return next(new Error('Unauthorized'))
 
     const token = AuthTool.createToken(user)
-
     user.password = undefined
 
     res.status(200).send({

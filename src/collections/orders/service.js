@@ -3,6 +3,7 @@ const ProvidersService = require('../providers/service')
 const ProductsService = require('../products/service')
 const SalesService = require('../sales/service')
 const SuppliesService = require('../supplies/service')
+const ReceivedDtesService = require('../receiveddtes/service')
 const { mapBaseService } = require('../../base/service')
 const moment = require('moment')
 
@@ -19,12 +20,13 @@ async function getLastOrder(providerId) {
 
 async function getDoc(providerId) {
   try {
-    // const orders = await Orders.find({ provider: providerId })
-    //   .limit(1)
-    //   .sort({ createdAt: -1 })
-
     const provider = await ProvidersService.getDoc(providerId)
     const products = await ProductsService.getProductsByProvider(provider.alias)
+
+    console.log(
+      'NO RECIBIDOS:',
+      await ReceivedDtesService.countNotReceived(provider.alias)
+    )
 
     const codes = products.reduce((p, c) => [...p, c.code], [])
     const weekSales = await SalesService.getProductsSales(codes, 'week')
@@ -75,7 +77,7 @@ async function getDoc(providerId) {
 
     for (product of order) {
       product.supplies = supplies.filter(
-        s => s.product == product._id.toString() //&& s.active
+        s => s.product == product._id.toString()
       )
 
       for (supply of product.supplies) {

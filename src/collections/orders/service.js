@@ -1,5 +1,6 @@
 const Orders = require('./model')
 const ReceivedDtes = require('../receiveddtes/model')
+const Providers = require('../providers/model')
 const ProvidersService = require('../providers/service')
 const ProductsService = require('../products/service')
 const SalesService = require('../sales/service')
@@ -23,14 +24,12 @@ async function getDoc(providerId) {
     const provider = await ProvidersService.getDoc(providerId)
     const products = await ProductsService.getProductsByProvider(provider.alias)
 
-    const notReceivedDtes = await ReceivedDtes.find({
+    const noReceivedDtes = await ReceivedDtes.find({
       providerAlias: provider.alias,
       emissionDate: { $gte: moment().subtract(1, 'week') },
       receptionDate: { $exists: false },
       dteType: 33
     }).count()
-
-    console.log('NO RECIBIDOS:', notReceivedDtes)
 
     const codes = products.reduce((p, c) => [...p, c.code], [])
     const weekSales = await SalesService.getProductsSales(codes, 'week')
@@ -112,11 +111,62 @@ async function getDoc(providerId) {
         : null
     }
 
+    await Providers.findByIdAndUpdate(provider._id, {
+      checkStock: checkStock.length,
+      noReceivedDtes
+    })
+
     return {
       provider,
       order: order.filter(p => !!p.supply),
-      checkStock
+      checkStock,
+      noReceivedDtes
     }
+  } catch (error) {
+    throw error
+  }
+}
+
+async function createDoc(doc) {
+  try {
+    const query = {
+      providerAlias: doc.providerAlias,
+      createdAt: {
+        $gte: new Date(moment().format('YYYY-MM-DD') + 'T03:00:00.000Z'),
+        $lte: new Date(
+          moment().add(1, 'day').format('YYYY-MM-DD') + 'T02:59:59.999Z'
+        )
+      }
+    }
+    const newDoc = await Orders.findOneAndUpdate(query, doc, { upsert: true })
+    const today = new Date()
+
+    for (item of doc.items) {
+      ProductsService.replaceDoc(item.product._id, {
+        lastOrdered: {
+          providerAlias: doc.providerAlias,
+          quantity: item.quantity,
+          unit: item.supply.unit,
+          packageQuantity: item.supply.packageQuantity,
+          updatedAt: today
+        }
+      })
+      SuppliesService.replaceDoc(item.supply._id, {
+        lastOrdered: {
+          quantity: item.quantity,
+          updatedAt: today
+        }
+      })
+    }
+
+    await Providers.updateOne(
+      { alias: doc.providerAlias },
+      {
+        lastOrder: today
+      }
+    )
+
+    return newDoc
   } catch (error) {
     throw error
   }
@@ -127,41 +177,5 @@ module.exports = {
   getDocs,
   getDoc,
   getLastOrder,
-  createDoc: async doc => {
-    try {
-      const query = {
-        providerAlias: doc.providerAlias,
-        createdAt: {
-          $gte: new Date(moment().format('YYYY-MM-DD') + 'T03:00:00.000Z'),
-          $lte: new Date(
-            moment().add(1, 'day').format('YYYY-MM-DD') + 'T02:59:59.999Z'
-          )
-        }
-      }
-      const newDoc = await Orders.findOneAndUpdate(query, doc, { upsert: true })
-      const today = new Date()
-
-      for (item of doc.items) {
-        ProductsService.replaceDoc(item.product._id, {
-          lastOrdered: {
-            providerAlias: doc.providerAlias,
-            quantity: item.quantity,
-            unit: item.supply.unit,
-            packageQuantity: item.supply.packageQuantity,
-            updatedAt: today
-          }
-        })
-        SuppliesService.replaceDoc(item.supply._id, {
-          lastOrdered: {
-            quantity: item.quantity,
-            updatedAt: today
-          }
-        })
-      }
-
-      return newDoc
-    } catch (error) {
-      throw error
-    }
-  }
+  createDoc
 }

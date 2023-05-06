@@ -39,10 +39,6 @@ async function insertSupplies(dte) {
         item
       )
     }
-    // else if (item.code) {
-    //   supply.code = item.code
-    //   supply.save()
-    // } // provisorio
 
     item.supply = supply._id
     if (supply.providerAlias) {
@@ -145,7 +141,7 @@ async function syncHaulmerDtesByDate(date) {
 
 async function syncHaulmerDtes() {
   console.log(new Date().toString())
-  let days = 5
+  let days = 7
   while (days >= -1) {
     const date = moment().subtract(days, 'day').format('YYYY-MM-DD')
     await syncHaulmerDtesByDate(date)

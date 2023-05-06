@@ -1,7 +1,6 @@
 const chalk = require('chalk')
 
 const errorsMiddleware = (error, req, res, next) => {
-  console.error(`[[${error.name}]]`)
   const status = error.status || 500
 
   if (['Error', 'TypeError', 'ReferenceError'].includes(error.name)) {

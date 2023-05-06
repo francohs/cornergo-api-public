@@ -27,7 +27,7 @@ const getDistinctAliasByRut = async rut => {
 
 const getDocsByDayOrder = async () => {
   const providers = await Providers.find({ active: true })
-    .select('alias orderDays lastOrder')
+    .select('alias orderDays lastOrder checkStock noReceivedDtes')
     .sort({ alias: 1 })
     .lean()
 

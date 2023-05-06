@@ -14,6 +14,8 @@ const schema = new Schema(
     orderFrecuency: { type: Number, default: 7 },
     orderDays: { type: Array, default: [] },
     lastOrder: Date,
+    checkStock: { type: Number, default: 0 },
+    noReceivedDtes: { type: Number, default: 0 },
     shippingDays: { type: Array },
     sellerName: { type: String, default: '' },
     email: { type: String, default: '' },

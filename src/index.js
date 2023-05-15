@@ -33,7 +33,7 @@ database.connect()
 prettyErrors.start()
 
 const ORIGIN_HOST = process.env.PORT
-  ? 'https://cornergo-api.herokuapp.com'
+  ? 'https://cornergo-admin.vercel.app'
   : 'http://localhost:9000'
 
 const server = http.createServer(app)

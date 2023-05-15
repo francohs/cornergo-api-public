@@ -52,7 +52,7 @@ async function insertSupplies(dte) {
   return dte
 }
 
-async function syncHaulmerDtesByDate(date) {
+async function syncHaulmerDtesByDate(io, date) {
   console.log({ date })
   const haulmerDtes = await Haulmer.getDtes(date)
   const dbDtes = await getDocsByDate(date)
@@ -82,6 +82,8 @@ async function syncHaulmerDtesByDate(date) {
             newDte = await insertSupplies(newDte)
 
             await ReceivedDtes.findByIdAndUpdate({ _id: existsDte._id }, newDte)
+
+            io.emit('newDte', newDte)
 
             console.log(
               `%s ${existsDte.providerName} ${existsDte.number}`,
@@ -131,6 +133,7 @@ async function syncHaulmerDtesByDate(date) {
         }
 
         // console.log(JSON.stringify(newDte, null, 4))
+        io.emit('newDte', newDte)
 
         newDtes.push(newDte)
       }
@@ -139,12 +142,12 @@ async function syncHaulmerDtesByDate(date) {
   }
 }
 
-async function syncHaulmerDtes() {
+async function syncHaulmerDtes(io) {
   console.log(new Date().toString())
-  let days = 7
+  let days = 4
   while (days >= -1) {
     const date = moment().subtract(days, 'day').format('YYYY-MM-DD')
-    await syncHaulmerDtesByDate(date)
+    await syncHaulmerDtesByDate(io, date)
     days--
   }
 }

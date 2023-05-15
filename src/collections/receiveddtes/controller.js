@@ -22,7 +22,28 @@ const getQueryDocs = async (req, res, next) => {
   }
 }
 
+async function replaceDoc(req, res, next) {
+  try {
+    const id = req.params.id
+    const doc = req.body.doc
+
+    const replacedDoc = await service.replaceDoc(id, doc)
+
+    if (replacedDoc.receptionDate) {
+      req.app.io.emit('receiveDte', {
+        _id: replacedDoc._id,
+        receptionDate: replacedDoc.receptionDate
+      })
+    }
+
+    res.status(200).send({ doc: replacedDoc })
+  } catch (error) {
+    next(error)
+  }
+}
+
 module.exports = {
   ...mapBaseController(service),
-  getQueryDocs
+  getQueryDocs,
+  replaceDoc
 }

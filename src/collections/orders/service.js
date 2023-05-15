@@ -8,10 +8,6 @@ const SuppliesService = require('../supplies/service')
 const { mapBaseService } = require('../../base/service')
 const moment = require('moment')
 
-async function getDocs() {
-  return await ProvidersService.getDocsByDayOrder()
-}
-
 async function getLastOrder(providerId) {
   const lastOrder = await Orders.find({ provider: providerId })
     .limit(1)
@@ -21,7 +17,7 @@ async function getLastOrder(providerId) {
 
 async function getDoc(providerId) {
   try {
-    const provider = await ProvidersService.getDoc(providerId)
+    let provider = await ProvidersService.getDoc(providerId)
     const products = await ProductsService.getProductsByProvider(provider.alias)
 
     const noReceivedDtes = await ReceivedDtes.find({
@@ -35,7 +31,7 @@ async function getDoc(providerId) {
     const weekSales = await SalesService.getProductsSales(codes, 'week')
     const weekSalesAvg = await SalesService.getProductsSalesAvg(codes)
 
-    const checkStock = []
+    let checkStock = 0
     const order = []
     const orderIds = []
 
@@ -62,7 +58,7 @@ async function getDoc(providerId) {
         (product.stock > 0 && lastSaleDiff > product.rotation)
       ) {
         if (!product.lastStockUpdate || lastUpdateDiff > 3) {
-          checkStock.push(product)
+          checkStock++
           continue
         }
       }
@@ -111,16 +107,18 @@ async function getDoc(providerId) {
         : null
     }
 
-    await Providers.findByIdAndUpdate(provider._id, {
-      checkStock: checkStock.length,
-      noReceivedDtes
-    })
+    provider = await Providers.findByIdAndUpdate(
+      provider._id,
+      {
+        checkStock,
+        noReceivedDtes
+      },
+      { new: true }
+    )
 
     return {
       provider,
-      order: order.filter(p => !!p.supply),
-      checkStock,
-      noReceivedDtes
+      order: order.filter(p => !!p.supply)
     }
   } catch (error) {
     throw error
@@ -159,14 +157,15 @@ async function createDoc(doc) {
       })
     }
 
-    await Providers.updateOne(
+    const provider = await Providers.updateOne(
       { alias: doc.providerAlias },
       {
         lastOrder: today
-      }
+      },
+      { new: true }
     )
 
-    return newDoc
+    return { newDoc, provider }
   } catch (error) {
     throw error
   }
@@ -174,7 +173,6 @@ async function createDoc(doc) {
 
 module.exports = {
   ...mapBaseService(Orders),
-  getDocs,
   getDoc,
   getLastOrder,
   createDoc

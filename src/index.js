@@ -1,7 +1,10 @@
 const express = require('express')
+const http = require('http')
+const chalk = require('chalk')
 const cors = require('cors')
 const morgan = require('morgan')
 const helmet = require('helmet')
+const { log } = require('console')
 
 const env = require('./config/env')
 env.config()
@@ -9,8 +12,10 @@ env.config()
 const routes = require('./config/autoroutes')
 const database = require('./config/database')
 const prettyErrors = require('./config/prettyerrors')
-const server = require('./config/server')
 const errorsMiddleware = require('./middlewares/error')
+
+// const { SERVER_HOST } = process.env
+const PORT = process.env.PORT || 3015
 
 const ReceivedDtesService = require('./collections/receiveddtes/service')
 
@@ -27,8 +32,34 @@ app.use(errorsMiddleware)
 database.connect()
 prettyErrors.start()
 
-// ReceivedDtesService.syncHaulmerDtes()
-// setInterval(ReceivedDtesService.syncHaulmerDtes, 60 * 60 * 1000)
+const ORIGIN_HOST = process.env.PORT
+  ? 'https://cornergo-api.herokuapp.com'
+  : 'http://localhost:9000'
 
-server.listen(app)
-// es un test
+const server = http.createServer(app)
+const { Server } = require('socket.io')
+
+const io = new Server(server, {
+  cors: {
+    origin: ORIGIN_HOST
+  }
+})
+app.io = io
+
+let tabs = 0
+io.on('connection', socket => {
+  tabs++
+  log(`%s [${tabs}]`, chalk.magenta('TABS'))
+
+  socket.on('disconnect', () => {
+    tabs--
+    log(`%s [${tabs}]`, chalk.magenta('TABS'))
+  })
+})
+
+// ReceivedDtesService.syncHaulmerDtes(io)
+// setInterval(() => ReceivedDtesService.syncHaulmerDtes(io), 60 * 60 * 1000)
+
+server.listen(PORT, () =>
+  log(`%s [EXPRESS] [localhost:${PORT}]`, chalk.blue('CONNECTED'))
+)

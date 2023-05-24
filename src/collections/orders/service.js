@@ -24,7 +24,8 @@ async function getDoc(providerId) {
       providerAlias: provider.alias,
       emissionDate: { $gte: moment().subtract(1, 'week') },
       receptionDate: { $exists: false },
-      dteType: 33
+      dteType: 33,
+      hasXML: true
     }).count()
 
     const codes = products.reduce((p, c) => [...p, c.code], [])
@@ -157,7 +158,7 @@ async function createDoc(doc) {
       })
     }
 
-    const provider = await Providers.updateOne(
+    const provider = await Providers.findOneAndUpdate(
       { alias: doc.providerAlias },
       {
         lastOrder: today

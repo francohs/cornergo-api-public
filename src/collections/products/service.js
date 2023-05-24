@@ -80,6 +80,8 @@ const getInventory = async providerAlias => {
   }
 }
 
+const getGeneralInventory = async providerAlias => {}
+
 module.exports = {
   ...ProductsService,
 
@@ -137,6 +139,7 @@ module.exports = {
   getProductsByProvider,
   getProductWithSales,
   getInventory,
+  getGeneralInventory,
 
   getPrice: async id => {
     try {

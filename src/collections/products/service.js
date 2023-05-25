@@ -66,7 +66,11 @@ const getInventory = async providerAlias => {
       ) {
         const lastUpdateDiff = moment().diff(product.lastStockUpdate, 'days')
 
-        if (!product.lastStockUpdate || lastUpdateDiff > 3) {
+        if (
+          product.stock < 0 ||
+          !product.lastStockUpdate ||
+          lastUpdateDiff > 7
+        ) {
           checkStock.push(product)
         }
       }
@@ -79,8 +83,6 @@ const getInventory = async providerAlias => {
     throw error
   }
 }
-
-const getGeneralInventory = async providerAlias => {}
 
 module.exports = {
   ...ProductsService,
@@ -97,7 +99,8 @@ module.exports = {
 
   getQueryDocs: async (query, select, sort, pagination, populate) => {
     const withSales =
-      select.includes('weekSale') || select.includes('weekSaleAvg')
+      !!select &&
+      (select.includes('weekSale') || select.includes('weekSaleAvg'))
 
     if (withSales) {
       select = [...select, 'cost', 'price']
@@ -139,7 +142,6 @@ module.exports = {
   getProductsByProvider,
   getProductWithSales,
   getInventory,
-  getGeneralInventory,
 
   getPrice: async id => {
     try {

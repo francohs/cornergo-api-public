@@ -58,7 +58,7 @@ async function getDoc(providerId) {
         product.stock < 0 ||
         (product.stock > 0 && lastSaleDiff > product.rotation)
       ) {
-        if (!product.lastStockUpdate || lastUpdateDiff > 3) {
+        if (!product.lastStockUpdate || lastUpdateDiff > 7) {
           checkStock++
           continue
         }

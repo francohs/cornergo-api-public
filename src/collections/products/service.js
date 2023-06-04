@@ -1,8 +1,8 @@
-const { mapBaseService } = require('../../base/service')
-const Products = require('./model')
-const SalesService = require('../sales/service')
-const ProductsUpdatesService = require('../productsupdates/service')
-const moment = require('moment')
+import moment from 'moment'
+import Products from './model.js'
+import SalesService from '../sales/service.js'
+import ProductsUpdatesService from '../productsupdates/service.js'
+import { mapBaseService } from '../../base/service.js'
 
 const ProductsService = mapBaseService(Products)
 
@@ -84,7 +84,7 @@ const getInventory = async providerAlias => {
   }
 }
 
-module.exports = {
+export default {
   ...ProductsService,
 
   getDoc: async id => {
@@ -187,7 +187,7 @@ module.exports = {
     try {
       console.log(item.product, item.quantity, item.pack)
       if (item.pack && item.pack.length) {
-        for (itemPack of item.pack) {
+        for (let itemPack of item.pack) {
           let quantity = item.quantity * itemPack.quantity
           await Products.findByIdAndUpdate(itemPack.product, {
             $inc: { stock: -quantity },

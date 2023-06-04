@@ -1,36 +1,7 @@
-const Supplies = require('./model')
-const ProductsService = require('../products/service')
-const UpdatesService = require('../updates/service')
-const { mapBaseService } = require('../../base/service')
-
-const createSupplyByItem = async (
-  providerId,
-  providerAlias,
-  providerRut,
-  item
-) => {
-  try {
-    return await Supplies.create({
-      provider: providerId,
-      providerAlias,
-      providerRut,
-      sku: item.sku,
-      code: item.code,
-      product: null,
-      productCode: null,
-      name: item.name,
-      unit: 'UND',
-      netAmount: item.netAmount,
-      taxCode: item.taxCode,
-      taxRate: item.taxRate,
-      discountRate: item.discountRate,
-      exempt: item.exempt,
-      lastReceive: { quantity: item.quantity, date: Date.now }
-    })
-  } catch (error) {
-    throw error
-  }
-}
+import Supplies from './model.js'
+import ProductsService from '../products/service.js'
+import UpdatesService from '../updates/service.js'
+import { mapBaseService } from '../../base/service.js'
 
 async function getSuppliesByProductsIds(productsIds) {
   return await Supplies.find({
@@ -38,9 +9,8 @@ async function getSuppliesByProductsIds(productsIds) {
   }).lean()
 }
 
-module.exports = {
+export default {
   ...mapBaseService(Supplies),
-  createSupplyByItem,
   getSuppliesByProductsIds,
   updateDoc: async (user, store, id, mod) => {
     try {

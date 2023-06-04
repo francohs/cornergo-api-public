@@ -1,12 +1,12 @@
-const Orders = require('./model')
-const ReceivedDtes = require('../receiveddtes/model')
-const Providers = require('../providers/model')
-const ProvidersService = require('../providers/service')
-const ProductsService = require('../products/service')
-const SalesService = require('../sales/service')
-const SuppliesService = require('../supplies/service')
-const { mapBaseService } = require('../../base/service')
-const moment = require('moment')
+import moment from 'moment'
+import Orders from './model.js'
+import ReceivedDtes from '../receiveddtes/model.js'
+import Providers from '../providers/model.js'
+import ProvidersService from '../providers/service.js'
+import ProductsService from '../products/service.js'
+import SalesService from '../sales/service.js'
+import SuppliesService from '../supplies/service.js'
+import { mapBaseService } from '../../base/service.js'
 
 async function getLastOrder(providerId) {
   const lastOrder = await Orders.find({ provider: providerId })
@@ -36,11 +36,11 @@ async function getDoc(providerId) {
     const order = []
     const orderIds = []
 
-    for (product of products) {
+    for (let product of products) {
       let weekSale = weekSales.find(v => v.code == product.code)
       weekSale = weekSale ? weekSale.quantity : 0
       let weekSaleEst = weekSalesAvg.find(v => v.code == product.code)
-      weekSaleAvg = weekSaleEst ? weekSaleEst.avgQuantity : 0
+      let weekSaleAvg = weekSaleEst ? weekSaleEst.avgQuantity : 0
       const marginAvg = weekSaleEst ? weekSaleEst.avgMargin : 0
 
       const item = {
@@ -75,12 +75,12 @@ async function getDoc(providerId) {
 
     const supplies = await SuppliesService.getSuppliesByProductsIds(orderIds)
 
-    for (product of order) {
+    for (let product of order) {
       product.supplies = supplies.filter(
         s => s.product == product._id.toString()
       )
 
-      for (supply of product.supplies) {
+      for (let supply of product.supplies) {
         let weekSale = Math.ceil(product.weekSale * 1.3)
         let orderQuantity =
           weekSale > product.showcase ? weekSale : product.showcase
@@ -140,7 +140,7 @@ async function createDoc(doc) {
     const newDoc = await Orders.findOneAndUpdate(query, doc, { upsert: true })
     const today = new Date()
 
-    for (item of doc.items) {
+    for (let item of doc.items) {
       ProductsService.replaceDoc(item.product._id, {
         lastOrdered: {
           providerAlias: doc.providerAlias,
@@ -172,7 +172,7 @@ async function createDoc(doc) {
   }
 }
 
-module.exports = {
+export default {
   ...mapBaseService(Orders),
   getDoc,
   getLastOrder,

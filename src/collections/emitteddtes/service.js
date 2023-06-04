@@ -1,12 +1,11 @@
-const EmittedDtes = require('./model')
-const { mapBaseService } = require('../../base/service')
-// const Bsale = require('../../apis/bsale')
-const Haulmer = require('../../apis/haulmer')
-const ClientsService = require('../clients/service')
-const ProductsService = require('../products/service')
-const SalesService = require('../sales/service')
-const SII = require('../../tools/sii')
-const moment = require('moment')
+import moment from 'moment'
+import EmittedDtes from './model.js'
+import Haulmer from '../../apis/haulmer.js'
+import ClientsService from '../clients/service.js'
+import ProductsService from '../products/service.js'
+import SalesService from '../sales/service.js'
+import SII from '../../tools/sii.js'
+import { mapBaseService } from '../../base/service.js'
 
 async function getPayments(dates) {
   try {
@@ -82,7 +81,7 @@ async function getPayments(dates) {
   }
 }
 
-module.exports = {
+export default {
   ...mapBaseService(EmittedDtes),
 
   getDoc: async id => {
@@ -98,7 +97,7 @@ module.exports = {
       let dte
 
       let totalMargin = 0
-      for (item of pos.items) {
+      for (let item of pos.items) {
         ProductsService.addSale(item)
 
         const total = Math.round(item.price * item.quantity)

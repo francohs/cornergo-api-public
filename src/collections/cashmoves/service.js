@@ -1,7 +1,7 @@
-const CashMoves = require('./model')
-const { mapBaseService } = require('../../base/service')
+import CashMoves from './model.js'
+import { mapBaseService } from '../../base/service.js'
 
-module.exports = {
+export default {
   ...mapBaseService(CashMoves),
 
   getLast: async () => {

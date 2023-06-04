@@ -1,6 +1,6 @@
-const AuthTool = require('../../tools/auth')
-const BcryptTool = require('../../tools/bcrypt')
-const UserService = require('../users/service')
+import AuthTool from '../../tools/auth.js'
+import BcryptTool from '../../tools/bcrypt.js'
+import UserService from '../users/service.js'
 
 const login = async (req, res, next) => {
   try {
@@ -33,7 +33,7 @@ const logout = (req, res) => {
   res.status(200).send()
 }
 
-module.exports = {
+export default {
   login,
   logout
 }

@@ -1,9 +1,8 @@
-const Payments = require('./model')
-const { mapBaseService } = require('../../base/service')
-const ClientsService = require('../clients/service')
-const CashMovesService = require('../cashmoves/service')
+import Payments from './model.js'
+import ClientsService from '../clients/service.js'
+import { mapBaseService } from '../../base/service.js'
 
-module.exports = {
+export default {
   ...mapBaseService(Payments),
 
   createDoc: async (payment, user) => {

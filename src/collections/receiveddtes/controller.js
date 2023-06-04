@@ -1,5 +1,5 @@
-const service = require('./service')
-const { mapBaseController } = require('../../base/controller')
+import service from './service.js'
+import { mapBaseController } from '../../base/controller.js'
 
 const getQueryDocs = async (req, res, next) => {
   try {
@@ -42,7 +42,7 @@ async function replaceDoc(req, res, next) {
   }
 }
 
-module.exports = {
+export default {
   ...mapBaseController(service),
   getQueryDocs,
   replaceDoc

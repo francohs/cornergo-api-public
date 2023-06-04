@@ -1,6 +1,5 @@
-const axios = require('axios')
-const moment = require('moment')
-const Sii = require('../tools/sii')
+import axios from 'axios'
+import moment from 'moment'
 
 const { HAULMER_APIKEY } = process.env
 
@@ -18,7 +17,7 @@ const factura = {
       IdDoc: {
         TipoDTE: 33,
         Folio: 0,
-        FchEmis: moment().format('YYYY-MM-DD')
+        FchEmis: moment().subtract(3, 'hours').format('YYYY-MM-DD')
       },
       Emisor: {
         RUTEmisor: '76795561-8',
@@ -47,7 +46,7 @@ const boleta = {
       IdDoc: {
         TipoDTE: 39,
         Folio: 0,
-        FchEmis: moment().format('YYYY-MM-DD'),
+        FchEmis: moment().subtract(3, 'hours').format('YYYY-MM-DD'),
         IndServicio: 3
       },
       Emisor: {
@@ -76,41 +75,9 @@ function logError(error) {
     '[HAULMER ERROR]',
     error.response ? JSON.stringify(error.response.data, null, 4) : error
   )
-  // throw error
 }
 
-const getDtesByPage = async (date, page) => {
-  try {
-    console.time('[getDtes]')
-    const response = await Haulmer.post('document/received', {
-      Page: page,
-      FchEmis: {
-        eq: date
-      }
-    })
-    console.timeEnd('[getDtes]')
-
-    if (!response.data) {
-      return {
-        currPage: 1,
-        lastPage: 1,
-        dtes: []
-      }
-    } else {
-      return {
-        currPage: response.data.current_page,
-        lastPage: response.data.last_page,
-        dtes: response.data.data
-      }
-    }
-  } catch (error) {
-    console.error(
-      error.response ? JSON.stringify(error.response.data, null, 4) : error
-    )
-  }
-}
-
-module.exports = {
+export default {
   emitFactura: async items => {
     try {
       const Totales = {
@@ -123,7 +90,7 @@ module.exports = {
 
       const Detalle = []
       let line = 1
-      for (item of items) {
+      for (let item of items) {
         const PrcItem = item.exempt ? item.price : Math.round(item.price / 1.19)
         const MontoItem = Math.round(PrcItem * item.quantity)
 
@@ -170,7 +137,7 @@ module.exports = {
       }
 
       const itemsBAT = []
-      for (item of items) {
+      for (let item of items) {
         if (item.batPrice) {
           itemsBAT.push({
             name: item.name,
@@ -191,7 +158,7 @@ module.exports = {
 
       const Detalle = []
       let line = 1
-      for (item of itemsBAT) {
+      for (let item of itemsBAT) {
         const itemAmount = item.price * item.quantity
 
         Detalle.push({
@@ -236,134 +203,6 @@ module.exports = {
         taxAmount: Totales.IVA,
         exemptAmount: Totales.MntExe,
         totalAmount: Totales.MntTotal
-      }
-    } catch (error) {
-      logError(error)
-    }
-  },
-
-  getDtes: async date => {
-    let page = 1
-    let dtesResponse = await getDtesByPage(date, page)
-    let haulmerDtes = []
-
-    if (dtesResponse && dtesResponse.dtes) {
-      haulmerDtes = dtesResponse.dtes
-      page++
-
-      while (page <= dtesResponse.lastPage) {
-        dtesResponse = await getDtesByPage(date, page)
-        haulmerDtes.push(...dtesResponse.dtes)
-        page++
-      }
-    }
-
-    return haulmerDtes
-  },
-
-  getDte: async (rut, dteType, number) => {
-    try {
-      console.time('[getDte]')
-      const response = await Haulmer.get(
-        `document/${rut}/${dteType}/${number}/json`
-      )
-      console.timeEnd('[getDte]')
-
-      const dte = response.data.json
-      // console.log(JSON.stringify(dte, null, 4))
-      const { IdDoc, Emisor, Totales } = dte.Encabezado
-
-      const emissionDate = new Date(
-        moment(IdDoc.FchEmis).add(3, 'hours').format('YYYY-MM-DD') +
-          'T03:00:00.000Z'
-      )
-      const expirationDate = IdDoc.FchVenc
-        ? new Date(
-            moment(IdDoc.FchVenc).add(3, 'hours').format('YYYY-MM-DD') +
-              'T03:00:00.000Z'
-          )
-        : emissionDate
-
-      const taxes = []
-      if (Totales.ImptoReten) {
-        if (!(Totales.ImptoReten instanceof Array)) {
-          Totales.ImptoReten = [Totales.ImptoReten]
-        }
-        Totales.ImptoReten.forEach(tax => {
-          taxes.push({
-            code: tax.TipoImp,
-            rate: Sii.taxes[tax.TipoImp] ? Sii.taxes[tax.TipoImp].rate : 1,
-            amount: tax.MontoImp
-          })
-        })
-      }
-
-      const items = []
-      if (dte.Detalle) {
-        for (const Item of dte.Detalle) {
-          const newItem = {
-            line: Item.NroLinDet,
-            sku: null,
-            code: null,
-            name: Item.NmbItem,
-            description: Item.DscItem,
-            quantity: Item.QtyItem,
-            unit: Item.UnmdItem,
-            discountRate: Item.DescuentoPct || 0,
-            discountAmount: Item.DescuentoMonto || 0,
-            netAmount: Item.PrcItem,
-            taxCode: Item.CodImpAdic,
-            taxRate: Sii.taxes[Item.CodImpAdic]
-              ? Sii.taxes[Item.CodImpAdic].rate
-              : 0,
-            taxAmount: Sii.taxes[Item.CodImpAdic]
-              ? parseInt(
-                  (Sii.taxes[Item.CodImpAdic].rate * Item.MontoItem) / 100
-                )
-              : 0,
-            exempt: Item.IndExe != undefined,
-            subtotal: Item.MontoItem
-          }
-
-          if (Item.CdgItem) {
-            if (!(Item.CdgItem instanceof Array)) {
-              Item.CdgItem = [Item.CdgItem]
-            }
-
-            newItem.sku = Item.CdgItem[0].VlrCodigo
-            const ean = Item.CdgItem.find(c =>
-              ['EAN', 'EAN13'].includes(c.TpoCodigo)
-            )
-            newItem.code = ean ? ean.VlrCodigo : null
-          } else {
-            newItem.sku = Item.NmbItem
-          }
-
-          items.push(newItem)
-        }
-      }
-
-      return {
-        number: IdDoc.Folio,
-        dteType: IdDoc.TipoDTE,
-        dteTypeName: Sii.dteTypeNames[IdDoc.TipoDTE],
-
-        emissionDate,
-        expirationDate,
-
-        providerName: Emisor.RznSoc,
-        providerRut: Emisor.RUTEmisor,
-
-        items,
-
-        hasXML: !!items.length,
-
-        taxes,
-        netAmount: Totales.MntNeto,
-        exemptAmount: Totales.MntExe,
-        ivaAmount: Totales.IVA,
-        totalAmount: Totales.MntTotal,
-        paymentMethod: Sii.paymentMethods[IdDoc.FmaPago] || 'Contado'
       }
     } catch (error) {
       logError(error)

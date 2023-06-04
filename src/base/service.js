@@ -1,5 +1,5 @@
-const moment = require('moment')
-const UpdatesModel = require('../collections/updates/model')
+import moment from 'moment'
+import UpdatesModel from '../collections/updates/model.js'
 
 const mapBaseService = Model => {
   return {
@@ -203,6 +203,4 @@ const mapBaseService = Model => {
   }
 }
 
-module.exports = {
-  mapBaseService
-}
+export { mapBaseService }

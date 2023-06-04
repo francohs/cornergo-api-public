@@ -1,5 +1,5 @@
-const AuthTool = require('../tools/auth')
-const UserService = require('../collections/users/service')
+import AuthTool from '../tools/auth.js'
+import UserService from '../collections/users/service.js'
 
 const authMiddleware = async (req, res, next) => {
   try {
@@ -17,8 +17,7 @@ const authMiddleware = async (req, res, next) => {
     next()
   } catch (error) {
     next(new Error('AuthTokenIncorrect'))
-    // return res.status(404).send({ message: 'NoDocFound' })
   }
 }
 
-module.exports = authMiddleware
+export default authMiddleware

@@ -1,4 +1,4 @@
-const mongoose = require('mongoose')
+import mongoose from 'mongoose'
 const Schema = mongoose.Schema
 const { ObjectId } = Schema.Types
 
@@ -19,4 +19,4 @@ const schema = new Schema(
   { timestamps: { updatedAt: false } }
 )
 
-module.exports = mongoose.model(modelName, schema, modelName)
+export default mongoose.model(modelName, schema, modelName)

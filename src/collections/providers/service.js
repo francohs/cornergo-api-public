@@ -1,5 +1,5 @@
-const Providers = require('./model')
-const { mapBaseService } = require('../../base/service')
+import Providers from './model.js'
+import { mapBaseService } from '../../base/service.js'
 
 const createDoc = async doc => {
   try {
@@ -19,7 +19,7 @@ const getDistinctAliasByRut = async rut => {
   }
 }
 
-module.exports = {
+export default {
   ...mapBaseService(Providers),
   createDoc,
   getDistinctAliasByRut

@@ -1,5 +1,5 @@
-const User = require('./model')
-const { mapBaseService } = require('../../base/service')
+import User from './model.js'
+import { mapBaseService } from '../../base/service.js'
 
 const getUserWithPassword = async username => {
   try {
@@ -43,7 +43,7 @@ const updateLastLogin = async id => {
   }
 }
 
-module.exports = {
+export default {
   ...mapBaseService(User),
   getUserWithPassword,
   createDoc,

@@ -1,6 +1,6 @@
-const chalk = require('chalk')
+import chalk from 'chalk'
 
-const errorsMiddleware = (error, req, res, next) => {
+export default function errorsMiddleware(error, req, res, next) {
   const status = error.status || 500
 
   if (['Error', 'TypeError', 'ReferenceError'].includes(error.name)) {
@@ -14,5 +14,3 @@ const errorsMiddleware = (error, req, res, next) => {
   console.log(`[%s] ${error.message}`, chalk.red(error.name))
   res.status(status).send({ error: error.message })
 }
-
-module.exports = errorsMiddleware

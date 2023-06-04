@@ -1,6 +1,6 @@
-const Model = require('./model')
-const { mapBaseService } = require('../../base/service')
+import Model from './model.js'
+import { mapBaseService } from '../../base/service.js'
 
-module.exports = {
+export default {
   ...mapBaseService(Model)
 }

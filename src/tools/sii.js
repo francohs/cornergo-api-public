@@ -31,10 +31,9 @@ const taxes = {
 
 const paymentMethods = [null, 'Contado', 'Credito', 'Sin Costo']
 
-module.exports = {
+export default {
   dteTypeCodes,
   dteTypeNames,
-
   taxes,
   paymentMethods
 }

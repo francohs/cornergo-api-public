@@ -128,6 +128,4 @@ const mapBaseController = service => {
   }
 }
 
-module.exports = {
-  mapBaseController
-}
+export { mapBaseController }

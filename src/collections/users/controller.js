@@ -1,5 +1,5 @@
-const service = require('./service')
-const { mapBaseController } = require('../../base/controller')
+import service from './service.js'
+import { mapBaseController } from '../../base/controller.js'
 
 const updatePassword = async (req, res, next) => {
   try {
@@ -14,7 +14,7 @@ const updatePassword = async (req, res, next) => {
   }
 }
 
-module.exports = {
+export default {
   ...mapBaseController(service),
   updatePassword
 }

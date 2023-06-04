@@ -1,7 +1,9 @@
-const Controller = require('./controller')
-const routes = require('express').Router()
-const AuthMiddleware = require('../../middlewares/authentication')
-const AdminMiddleware = require('../../middlewares/administration')
+import express from 'express'
+import Controller from './controller.js'
+import AuthMiddleware from '../../middlewares/authentication.js'
+import AdminMiddleware from '../../middlewares/administration.js'
+
+const routes = express.Router()
 
 routes.use(AuthMiddleware)
 routes.get('/:id', Controller.getDoc)
@@ -13,4 +15,4 @@ routes.patch('/:id/password', Controller.updatePassword)
 routes.patch('/:id', Controller.updateDoc)
 routes.delete('/:id', Controller.deleteDoc)
 
-module.exports = routes
+export default routes

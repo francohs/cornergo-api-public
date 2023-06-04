@@ -1,10 +1,10 @@
-const ProductsUpdates = require('./model')
-const { mapBaseService } = require('../../base/service')
-const moment = require('moment')
+import moment from 'moment'
+import ProductsUpdates from './model.js'
+import { mapBaseService } from '../../base/service.js'
 
 const ProductsUpdatesService = mapBaseService(ProductsUpdates)
 
-module.exports = {
+export default {
   ...ProductsUpdatesService,
 
   createDoc: async (user, product, mod) => {

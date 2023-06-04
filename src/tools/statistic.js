@@ -22,6 +22,6 @@ const getMode = items => {
   return maxKey
 }
 
-module.exports = {
+export default {
   getMode
 }

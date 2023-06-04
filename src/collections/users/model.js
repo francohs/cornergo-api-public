@@ -1,6 +1,7 @@
-const mongoose = require('mongoose')
+import mongoose from 'mongoose'
+import BcryptTool from '../../tools/bcrypt.js'
+
 const Schema = mongoose.Schema
-const BcryptTool = require('../../tools/bcrypt')
 
 const modelName = 'users'
 
@@ -26,4 +27,4 @@ schema.pre('save', async function (next) {
   next()
 })
 
-module.exports = mongoose.model(modelName, schema, modelName)
+export default mongoose.model(modelName, schema, modelName)

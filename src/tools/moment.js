@@ -1,7 +1,7 @@
-const moment = require('moment')
+import moment from 'moment'
 moment.locale('es')
 
-module.exports = {
+export default {
   logTimestamp: () => {
     return '[' + moment().format('DD-MM-YYYY hh:mm:ss') + ']'
   },

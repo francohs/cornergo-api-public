@@ -1,7 +1,7 @@
-const Sales = require('./model')
-const { mapBaseService } = require('../../base/service')
-const moment = require('moment')
-const statistics = require('../../tools/statistic')
+import moment from 'moment'
+import Sales from './model.js'
+import statistics from '../../tools/statistic.js'
+import { mapBaseService } from '../../base/service.js'
 
 const getProductSales = async (code, range) => {
   const startWeek = moment().subtract(8, 'days').startOf('day').toDate()
@@ -146,9 +146,9 @@ async function getWeekSaleMode(code) {
   )
 }
 
-const mongoose = require('mongoose')
+import mongoose from 'mongoose'
 
-module.exports = {
+export default {
   ...mapBaseService(Sales),
   getProductSales,
   getProductsSales,

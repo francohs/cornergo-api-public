@@ -1,11 +1,18 @@
-const fs = require('fs')
-const routes = require('express').Router()
+import fs from 'fs'
+import express from 'express'
 
+const routes = express.Router()
+
+let collectionRoutes
 const collections = fs.readdirSync(`${process.cwd()}\/src\/collections`)
 
-collections.forEach(collection => {
-  const collectionRoutes = require(`../collections/${collection}/routes`)
-  routes.use(`/${collection}`, collectionRoutes)
-})
+for (let collection of collections) {
+  try {
+    collectionRoutes = await import(`../collections/${collection}/routes.js`)
+    routes.use(`/${collection}`, collectionRoutes.default)
+  } catch (error) {
+    throw error
+  }
+}
 
-module.exports = routes
+export default routes

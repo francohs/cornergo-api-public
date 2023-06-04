@@ -1,156 +1,12 @@
-const Haulmer = require('../../apis/haulmer')
-const { mapBaseService } = require('../../base/service')
-const ReceivedDtes = require('./model')
-const ProvidersService = require('../providers/service')
-const SuppliesService = require('../supplies/service')
-const ProductsService = require('../products/service')
-const OrdersService = require('../orders/service')
-const UpdatesService = require('../updates/service')
-const Statistic = require('../../tools/statistic')
-const moment = require('moment')
-const momentTool = require('../../tools/moment')
-const chalk = require('chalk')
+import ReceivedDtes from './model.js'
+import SuppliesService from '../supplies/service.js'
+import ProductsService from '../products/service.js'
+import OrdersService from '../orders/service.js'
+import UpdatesService from '../updates/service.js'
+import momentTool from '../../tools/moment.js'
+import { mapBaseService } from '../../base/service.js'
 
 const ReceivedDtesService = mapBaseService(ReceivedDtes)
-
-async function getDocsByDate(date) {
-  return await ReceivedDtes.find({
-    emissionDate: momentTool.getMongoDateQuery(date)
-  })
-}
-
-async function insertSupplies(dte) {
-  const skus = dte.items.reduce((acc, curr) => [...acc, curr.sku], [])
-  const matchedSupplies = await SuppliesService.findDocs({
-    providerRut: dte.providerRut,
-    sku: { $in: skus }
-  })
-
-  const itemsDistinctAlias = []
-
-  for (item of dte.items) {
-    let supply = await matchedSupplies.find(s => s.sku == item.sku)
-
-    if (!supply) {
-      supply = await SuppliesService.createSupplyByItem(
-        dte.provider,
-        dte.providerAlias,
-        dte.providerRut,
-        item
-      )
-    }
-
-    item.supply = supply._id
-    if (supply.providerAlias) {
-      itemsDistinctAlias.push(supply.providerAlias)
-    }
-  }
-
-  const inferedAlias = Statistic.getMode(itemsDistinctAlias)
-  if (inferedAlias) dte.providerAlias = inferedAlias
-
-  return dte
-}
-
-async function syncHaulmerDtesByDate(io, date) {
-  console.log({ date })
-  const haulmerDtes = await Haulmer.getDtes(date)
-  const dbDtes = await getDocsByDate(date)
-
-  console.log('Sync DTEs:', `${dbDtes.length} / ${haulmerDtes.length}`)
-  const dbDtesWithoutXml = dbDtes.filter(dte => !dte.items.length)
-  console.log(
-    'Sync XML:',
-    `${dbDtes.length - dbDtesWithoutXml.length} / ${dbDtes.length}`
-  )
-
-  if (dbDtes.length < haulmerDtes.length || dbDtesWithoutXml.length) {
-    const newDtes = []
-    for (haulmerDte of haulmerDtes) {
-      let existsDte = dbDtes.find(dte => dte.number == haulmerDte.Folio)
-      if (existsDte) {
-        if (existsDte.items.length) {
-          continue
-        } else {
-          let newDte = await Haulmer.getDte(
-            existsDte.providerRut,
-            existsDte.dteType,
-            existsDte.number
-          )
-
-          if (newDte.items && newDte.items.length) {
-            newDte = await insertSupplies(newDte)
-
-            await ReceivedDtes.findByIdAndUpdate({ _id: existsDte._id }, newDte)
-
-            io.emit('newDte', newDte)
-
-            console.log(
-              `%s ${existsDte.providerName} ${existsDte.number}`,
-              chalk.blue('XML')
-            )
-          }
-
-          continue
-        }
-      } else {
-        const providerRut = `${haulmerDte.RUTEmisor}-${haulmerDte.DV}`
-
-        const provider = await ProvidersService.findDoc({
-          rut: providerRut
-        })
-
-        let newDte = await Haulmer.getDte(
-          providerRut,
-          haulmerDte.TipoDTE,
-          haulmerDte.Folio
-        )
-
-        if (provider) {
-          newDte.provider = provider._id
-          newDte.providerAlias = provider.alias
-
-          if (!newDte.expirationDate) {
-            newDte.expirationDate = moment(newDte.emissionDate).add(
-              provider.payTimeLimit,
-              'days'
-            )
-          }
-        }
-
-        if (newDte.items.length) {
-          newDte = await insertSupplies(newDte)
-
-          console.log(
-            `%s ${newDte.providerName} ${newDte.number}`,
-            chalk.greenBright('NEW')
-          )
-        } else {
-          console.log(
-            `%s ${newDte.providerName} ${newDte.number}`,
-            chalk.yellow('NO XML')
-          )
-        }
-
-        // console.log(JSON.stringify(newDte, null, 4))
-        io.emit('newDte', newDte)
-
-        newDtes.push(newDte)
-      }
-    }
-    await ReceivedDtes.insertMany(newDtes, { ordered: false })
-  }
-}
-
-async function syncHaulmerDtes(io) {
-  console.log(new Date().toString())
-  let days = 4
-  while (days >= -1) {
-    const date = moment().subtract(days, 'day').format('YYYY-MM-DD')
-    await syncHaulmerDtesByDate(io, date)
-    days--
-  }
-}
 
 const getDoc = async id => {
   try {
@@ -168,8 +24,8 @@ const getDoc = async id => {
     })
 
     const receivedItems = []
-    for (dte of othersDtes) {
-      for (item of dte.items) {
+    for (let dte of othersDtes) {
+      for (let item of dte.items) {
         receivedItems.push({
           sku: item.sku,
           name: item.name,
@@ -197,7 +53,7 @@ const getDoc = async id => {
         ]
       }, [])
 
-      for (orderedItem of orderedItems) {
+      for (let orderedItem of orderedItems) {
         if (
           !receivedItems.find(
             receivedItem => receivedItem.sku == orderedItem.sku
@@ -206,7 +62,7 @@ const getDoc = async id => {
           noReceivedItems.push(orderedItem)
         }
       }
-      for (receivedItem of receivedItems) {
+      for (let receivedItem of receivedItems) {
         if (
           !orderedItems.find(
             orderedItem => receivedItem.sku == orderedItem.sku
@@ -230,7 +86,7 @@ const replaceDoc = async (id, doc) => {
   // console.log({ doc })
 
   try {
-    for (item of doc.items) {
+    for (let item of doc.items) {
       const { supply } = item
       const { product } = supply
 
@@ -318,10 +174,8 @@ function filterDtesByAdmin(dtes) {
   return dtes.filter(dte => dte.provider)
 }
 
-module.exports = {
+export default {
   ...ReceivedDtesService,
-  syncHaulmerDtes,
-  syncHaulmerDtesByDate,
   getDoc,
   replaceDoc,
   updateDocsForNewProvider,

@@ -162,7 +162,7 @@ export default {
     const weekSales = await Sales.aggregate([
       {
         $match: {
-          product: mongoose.Types.ObjectId(id)
+          product: new mongoose.Types.ObjectId(id)
           // createdAt: { $gte: startMonth, $lte: endMonth }
         }
       },

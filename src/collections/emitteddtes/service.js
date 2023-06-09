@@ -194,7 +194,8 @@ export default {
         )
       }
 
-      return await newDoc.save()
+      // return await newDoc.save()
+      return newDoc
     } catch (error) {
       throw error
     }

@@ -1,5 +1,7 @@
 import axios from 'axios'
 import moment from 'moment'
+import NodeRSA from 'node-rsa'
+import CAFS from '../collections/cafs/model.js'
 
 const { HAULMER_APIKEY } = process.env
 
@@ -191,19 +193,51 @@ export default {
 
       console.log(boleta.dte)
 
-      console.time('[emitBoleta]')
-      const response = await Haulmer.post('document', boleta)
-      console.timeEnd('[emitBoleta]')
+      // console.time('[emitBoleta]')
+      // const response = await Haulmer.post('document', boleta)
+      // console.timeEnd('[emitBoleta]')
 
-      return {
-        number: response.data.FOLIO,
-        ted: response.data.TIMBRE,
-        token: response.data.TOKEN,
+      // return {
+      //   number: response.data.FOLIO,
+      //   ted: response.data.TIMBRE,
+      //   token: response.data.TOKEN,
+      //   netAmount: Totales.MntNeto,
+      //   taxAmount: Totales.IVA,
+      //   exemptAmount: Totales.MntExe,
+      //   totalAmount: Totales.MntTotal
+      // }
+
+      const caf = await CAFS.findOne()
+      caf.currentNumber++
+      await caf.save()
+
+      const now = moment()
+      const FE = now.format('YYYY-MM-DD')
+      const TSTED = now.format('YYYY-MM-DDThh:mm:ss')
+      const MNT = Totales.MntTotal
+      const IT1 = items[0].name
+
+      const DD = `<DD><RE>76260131-1</RE><TD>39</TD><F>${caf.currentNumber}</F><FE>${FE}</FE><RR>66666666-6</RR><RSR>66666666-6</RSR><MNT>${MNT}</MNT><IT1>${IT1}</IT1>${caf.caf}<TSTED>${TSTED}</TSTED></DD>`
+
+      const rsaSign = new NodeRSA()
+      rsaSign.importKey(caf.privateKey, 'pkcs1-private')
+      rsaSign.setOptions({ signingScheme: 'sha1' })
+
+      const FRMT = rsaSign.sign(DD, 'base64', 'base64')
+
+      const TED = `<TED version="1.0">${DD}<FRMT algoritmo="SHA1withRSA">${FRMT}</FRMT></TED>`
+
+      const response = {
+        number: caf.currentNumber,
+        ted: TED,
         netAmount: Totales.MntNeto,
         taxAmount: Totales.IVA,
         exemptAmount: Totales.MntExe,
         totalAmount: Totales.MntTotal
       }
+      console.log(response)
+
+      return response
     } catch (error) {
       logError(error)
     }

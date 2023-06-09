@@ -5,7 +5,16 @@ const modelName = 'companies'
 
 const schema = new Schema(
   {
-    bsaleOffset: Number
+    rut: String,
+    name: String,
+    alias: String,
+    activity: String,
+    address: String,
+    commune: String,
+    resolutionDate: String,
+    resolutionNumber: String,
+    currentDte39: Number,
+    remainingDte39: Number
   },
   { timestamps: true }
 )

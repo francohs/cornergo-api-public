@@ -1,9 +1,9 @@
 import moment from 'moment'
 import EmittedDtes from './model.js'
-import Haulmer from '../../apis/haulmer.js'
-import ClientsService from '../clients/service.js'
+import Clients from '../clients/model.js'
 import ProductsService from '../products/service.js'
 import SalesService from '../sales/service.js'
+import CafsService from '../cafs/service.js'
 import SII from '../../tools/sii.js'
 import { mapBaseService } from '../../base/service.js'
 
@@ -92,12 +92,81 @@ export default {
     }
   },
 
-  createDoc: async pos => {
+  generateDte: async pos => {
     try {
-      let dte
+      const dte = {
+        number: null,
+        dteType: SII.dteTypeCodes[pos.dteType],
+        dteTypeName: pos.dteType,
+        emissionDate: new Date(),
+        sellerName: pos.sellerName,
+        client: pos.client || null,
 
+        items: pos.items,
+
+        netAmount: pos.items.reduce(
+          (acc, curr) => acc + Math.round((curr.price / 1.19) * curr.quantity),
+          0
+        ),
+        taxAmount: pos.items.reduce(
+          (acc, curr) =>
+            acc +
+            (curr.exempt
+              ? Math.round((curr.price / 1.19) * 0.19 * curr.quantity)
+              : 0),
+          0
+        ),
+        exemptAmount: pos.items.reduce(
+          (acc, curr) =>
+            acc + (curr.exempt ? Math.round(curr.price * curr.quantity) : 0),
+          0
+        ),
+        totalAmount: pos.items.reduce(
+          (acc, curr) => acc + Math.round(curr.price * curr.quantity),
+          0
+        ),
+        totalMargin: null,
+
+        pays: pos.pays,
+        totalPay: pos.totalPay,
+        changeAmount: pos.changeAmount,
+
+        ted: null,
+        token: null
+      }
+
+      if (
+        !pos.client ||
+        (pos.client && pos.client.dteType == 'Boleta Electronica')
+      ) {
+        const { currentNumber, TED } = await CafsService.getTED(
+          dte.items[0].name,
+          dte.totalAmount
+        )
+
+        dte.number = currentNumber
+        dte.ted = TED
+      }
+
+      // en createDoc
+      // restar balance cliente
+      // salvar dte
+      // incrementar number
+
+      if (dte.client) {
+        newDoc.client.balance -= newDoc.totalAmount
+      }
+
+      return dte
+    } catch (error) {
+      throw error
+    }
+  },
+
+  createDte: async dte => {
+    try {
       let totalMargin = 0
-      for (let item of pos.items) {
+      for (let item of dte.items) {
         ProductsService.addSale(item)
 
         const total = Math.round(item.price * item.quantity)
@@ -115,87 +184,18 @@ export default {
           margin
         })
       }
+      dte.totalMargin = totalMargin
 
-      if (pos.client && pos.client.dteType == 'Interno') {
-        dte = {
-          number: null,
-          dteType: SII.dteTypeCodes[pos.dteType],
-          dteTypeName: pos.dteType,
-          emissionDate: new Date(),
-          sellerName: pos.sellerName,
-          client: pos.client || null,
-
-          items: pos.items,
-
-          netAmount: pos.items.reduce(
-            (acc, curr) =>
-              acc + Math.round((curr.price / 1.19) * curr.quantity),
-            0
-          ),
-          taxAmount: pos.items.reduce(
-            (acc, curr) =>
-              acc +
-              (curr.exempt ? Math.round((curr.price / 1.19) * 0.19) : 0) *
-                curr.quantity,
-            0
-          ),
-          exemptAmount: pos.items.reduce(
-            (acc, curr) =>
-              acc +
-              (curr.exempt ? Math.round(curr.price / 1.19) : 0) * curr.quantity,
-            0
-          ),
-          totalAmount: pos.items.reduce(
-            (acc, curr) => acc + Math.round(curr.price * curr.quantity),
-            0
-          ),
-          totalMargin,
-
-          pays: pos.pays,
-          totalPay: pos.totalPay,
-          changeAmount: pos.changeAmount,
-
-          ted: null,
-          token: null
-        }
-      } else {
-        const apiDte = await Haulmer.emitBoleta(pos.items)
-
-        dte = {
-          number: apiDte.number,
-          dteType: SII.dteTypeCodes[pos.dteType],
-          dteTypeName: pos.dteType,
-          emissionDate: new Date(),
-          sellerName: pos.sellerName,
-          client: pos.client || null,
-
-          items: pos.items,
-
-          netAmount: apiDte.netAmount,
-          taxAmount: apiDte.taxAmount,
-          exemptAmount: apiDte.exemptAmount,
-          totalAmount: apiDte.totalAmount,
-          totalMargin,
-
-          pays: pos.pays,
-          totalPay: pos.totalPay,
-          changeAmount: pos.changeAmount,
-
-          ted: apiDte.ted,
-          token: apiDte.token
-        }
-      }
-      let newDoc = new EmittedDtes(dte)
-
-      if (newDoc.client) {
-        newDoc.client = await ClientsService.incBalance(
-          newDoc.client,
-          -newDoc.totalAmount
-        )
+      if (dte.client) {
+        await Clients.findByIdAndUpdate(dte.client._id, {
+          balance: dte.client.balance
+        })
       }
 
-      // return await newDoc.save()
-      return newDoc
+      await EmittedDtes.create(dte)
+      await CafsService.incrementNumber()
+
+      return true
     } catch (error) {
       throw error
     }

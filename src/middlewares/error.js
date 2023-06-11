@@ -7,10 +7,6 @@ export default function errorsMiddleware(error, req, res, next) {
     console.log(error.stack)
   }
 
-  if (error.name == 'AxiosError') {
-    console.log(`[%s] ${error.response.data.error}`, chalk.red('HaulmerError'))
-  }
-
   console.log(`[%s] ${error.message}`, chalk.red(error.name))
   res.status(status).send({ error: error.message })
 }

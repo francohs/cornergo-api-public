@@ -4,7 +4,7 @@ import { mapBaseService } from '../../base/service.js'
 async function getTED(firstItem, totalAmount) {
   const caf = await CAFS.findOne()
 
-  const now = moment()
+  const now = moment().subtract(3, 'hours')
   const FE = now.format('YYYY-MM-DD')
   const TSTED = now.format('YYYY-MM-DDThh:mm:ss')
 

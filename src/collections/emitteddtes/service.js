@@ -94,6 +94,48 @@ export default {
 
   generateDte: async pos => {
     try {
+      let netAmount = 0
+      let exemptAmount = 0
+      let taxAmount = 0
+      let totalAmount = 0
+
+      const itemsBAT = []
+      for (let item of pos.items) {
+        if (item.batPrice) {
+          itemsBAT.push({
+            name: item.name,
+            price: item.batPrice,
+            quantity: item.quantity,
+            exempt: true
+          })
+          itemsBAT.push({
+            name: 'MONTO AFECTO CIGARROS',
+            price: item.price - item.batPrice,
+            quantity: item.quantity,
+            exempt: false
+          })
+        } else {
+          itemsBAT.push(item)
+        }
+      }
+
+      for (let item of itemsBAT) {
+        const itemAmount = item.price * item.quantity
+
+        if (item.exempt) {
+          exemptAmount += itemAmount
+        } else {
+          netAmount += itemAmount / 1.19
+          taxAmount += (itemAmount / 1.19) * 0.19
+        }
+        totalAmount += item.price * item.quantity
+      }
+
+      netAmount = Math.round(netAmount)
+      exemptAmount = Math.round(exemptAmount)
+      taxAmount = Math.round(taxAmount)
+      totalAmount = Math.round(totalAmount)
+
       const dte = {
         number: null,
         dteType: SII.dteTypeCodes[pos.dteType],
@@ -104,28 +146,11 @@ export default {
 
         items: pos.items,
 
-        netAmount: pos.items.reduce(
-          (acc, curr) => acc + Math.round((curr.price / 1.19) * curr.quantity),
-          0
-        ),
-        taxAmount: pos.items.reduce(
-          (acc, curr) =>
-            acc +
-            (curr.exempt
-              ? Math.round((curr.price / 1.19) * 0.19 * curr.quantity)
-              : 0),
-          0
-        ),
-        exemptAmount: pos.items.reduce(
-          (acc, curr) =>
-            acc + (curr.exempt ? Math.round(curr.price * curr.quantity) : 0),
-          0
-        ),
-        totalAmount: pos.items.reduce(
-          (acc, curr) => acc + Math.round(curr.price * curr.quantity),
-          0
-        ),
-        totalMargin: null,
+        netAmount,
+        taxAmount,
+        exemptAmount,
+        totalAmount,
+        totalMargin: 0,
 
         pays: pos.pays,
         totalPay: pos.totalPay,
@@ -148,13 +173,8 @@ export default {
         dte.ted = TED
       }
 
-      // en createDoc
-      // restar balance cliente
-      // salvar dte
-      // incrementar number
-
       if (dte.client) {
-        newDoc.client.balance -= newDoc.totalAmount
+        dte.client.balance -= dte.totalAmount
       }
 
       return dte
@@ -163,7 +183,7 @@ export default {
     }
   },
 
-  createDte: async dte => {
+  createDoc: async dte => {
     try {
       let totalMargin = 0
       for (let item of dte.items) {

@@ -1,8 +1,10 @@
+import moment from 'moment'
+import NodeRSA from 'node-rsa'
 import CAFS from './model.js'
 import { mapBaseService } from '../../base/service.js'
 
 async function getTED(firstItem, totalAmount) {
-  const caf = await CAFS.findOne()
+  const caf = await CAFS.findOne().sort({ emissionDate: -1 })
 
   const now = moment().subtract(3, 'hours')
   const FE = now.format('YYYY-MM-DD')
@@ -23,16 +25,16 @@ async function getTED(firstItem, totalAmount) {
 
 async function incrementNumber() {
   try {
-    return await Model.findOneAndUpdate(id, {
-      $inc: { currenNumber: 1 }
-    })
+    const caf = await CAFS.findOne().sort({ emissionDate: -1 })
+    caf.currentNumber += 1
+    await caf.save()
   } catch (error) {
     throw error
   }
 }
 
 export default {
-  ...mapBaseService(Model),
+  ...mapBaseService(CAFS),
   getTED,
   incrementNumber
 }

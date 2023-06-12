@@ -4,7 +4,7 @@ import { mapBaseController } from '../../base/controller.js'
 export default {
   ...mapBaseController(service),
 
-  createDoc: async (req, res, next) => {
+  generateDte: async (req, res, next) => {
     try {
       const doc = req.body.doc
 

@@ -185,7 +185,6 @@ export default {
 
   addSale: async item => {
     try {
-      console.log(item.product, item.quantity, item.pack)
       if (item.pack && item.pack.length) {
         for (let itemPack of item.pack) {
           let quantity = item.quantity * itemPack.quantity

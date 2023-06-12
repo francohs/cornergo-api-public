@@ -13,6 +13,7 @@ const Item = new Schema(
     quantity: Number,
     cost: Number,
     price: Number,
+    batPrice: Number,
     subtotal: Number,
     exempt: Boolean
   },

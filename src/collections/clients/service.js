@@ -10,19 +10,19 @@ export default {
     } catch (error) {
       throw error
     }
-  }
+  },
 
-  // incBalance: async (id, amount) => {
-  //   try {
-  //     return await Model.findByIdAndUpdate(
-  //       id,
-  //       {
-  //         $inc: { balance: amount }
-  //       },
-  //       { new: true }
-  //     )
-  //   } catch (error) {
-  //     throw error
-  //   }
-  // }
+  incBalance: async (id, amount) => {
+    try {
+      return await Model.findByIdAndUpdate(
+        id,
+        {
+          $inc: { balance: amount }
+        },
+        { new: true }
+      )
+    } catch (error) {
+      throw error
+    }
+  }
 }

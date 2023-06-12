@@ -213,7 +213,13 @@ export default {
       }
 
       await EmittedDtes.create(dte)
-      await CafsService.incrementNumber()
+
+      if (
+        !pos.client ||
+        (pos.client && pos.client.dteType == 'Boleta Electronica')
+      ) {
+        await CafsService.incrementNumber()
+      }
 
       return true
     } catch (error) {

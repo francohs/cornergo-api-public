@@ -1,9 +1,8 @@
 import moment from 'moment'
-moment.locale('es')
 
 export default {
   logTimestamp: () => {
-    return '[' + moment().format('DD-MM-YYYY hh:mm:ss') + ']'
+    return '[' + moment().format('DD-MM-YYYY HH:mm:ss') + ']'
   },
   getDate: () => {
     return moment().format('DD-MM-YYYY')
@@ -25,8 +24,8 @@ export default {
   },
   getMongoDateQuery: date => {
     return {
-      $gte: moment(date).format('YYYY-MM-DD') + 'T03:00:00.000Z',
-      $lte: moment(date).add(1, 'day').format('YYYY-MM-DD') + 'T02:59:59.999Z'
+      $gte: moment(date).startOf('day').toISOString(),
+      $lte: moment(date).endOf('day').toISOString()
     }
   }
 }

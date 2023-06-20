@@ -1,4 +1,4 @@
-import moment from 'moment'
+import momentTool from '../../tools/moment.js'
 import ProductsUpdates from './model.js'
 import { mapBaseService } from '../../base/service.js'
 
@@ -31,11 +31,7 @@ export default {
     try {
       const priceUpdates = await ProductsUpdates.find({
         field: 'price',
-        createdAt: {
-          $gte: date + 'T03:00:00.000Z',
-          $lte:
-            moment(date).add(1, 'day').format('YYYY-MM-DD') + 'T02:59:59.999Z'
-        }
+        createdAt: momentTool.getMongoDateQuery(date)
       }).sort({ providers: -1 })
 
       // const ids = priceUpdates.reduce((acc, crr) => [...acc, crr.product], [])

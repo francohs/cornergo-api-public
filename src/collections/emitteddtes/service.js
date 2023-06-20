@@ -1,4 +1,4 @@
-import moment from 'moment'
+import momentTool from '../../tools/moment.js'
 import EmittedDtes from './model.js'
 import Clients from '../clients/model.js'
 import ProductsService from '../products/service.js'
@@ -7,13 +7,10 @@ import CafsService from '../cafs/service.js'
 import SII from '../../tools/sii.js'
 import { mapBaseService } from '../../base/service.js'
 
-async function getPayments(dates) {
+async function getPayments(date) {
   try {
     const query = {
-      emissionDate: {
-        $gte: dates.openDate,
-        $lte: dates.closeDate
-      }
+      emissionDate: momentTool.getMongoDateQuery(date)
     }
 
     const emittedDtes = await EmittedDtes.find(query)
@@ -230,20 +227,12 @@ export default {
   getPayments,
 
   getSalesByDate: async date => {
-    const openDate = new Date(date + 'T03:00:00.000Z')
-    const closeDate = new Date(
-      moment(date).add(1, 'day').format('YYYY-MM-DD') + 'T02:59:59.999Z'
-    )
-
-    const totals = await getPayments({ openDate, closeDate })
+    const totals = await getPayments(date)
 
     const docs = await EmittedDtes.aggregate([
       {
         $match: {
-          emissionDate: {
-            $gte: openDate,
-            $lte: closeDate
-          }
+          emissionDate: momentTool.getMongoDateQuery(date)
         }
       },
       {

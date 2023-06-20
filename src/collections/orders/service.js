@@ -1,4 +1,5 @@
 import moment from 'moment'
+import momentTool from '../../tools/moment.js'
 import Orders from './model.js'
 import ReceivedDtes from '../receiveddtes/model.js'
 import Providers from '../providers/model.js'
@@ -22,7 +23,7 @@ async function getDoc(providerId) {
 
     const noReceivedDtes = await ReceivedDtes.find({
       providerAlias: provider.alias,
-      emissionDate: { $gte: moment().subtract(1, 'week') },
+      emissionDate: { $gte: moment().subtract(1, 'week').toISOString() },
       receptionDate: { $exists: false },
       dteType: 33,
       hasXML: true
@@ -130,12 +131,7 @@ async function createDoc(doc) {
   try {
     const query = {
       providerAlias: doc.providerAlias,
-      createdAt: {
-        $gte: new Date(moment().format('YYYY-MM-DD') + 'T03:00:00.000Z'),
-        $lte: new Date(
-          moment().add(1, 'day').format('YYYY-MM-DD') + 'T02:59:59.999Z'
-        )
-      }
+      createdAt: momentTool.getMongoDateQuery()
     }
     const newDoc = await Orders.findOneAndUpdate(query, doc, { upsert: true })
     const today = new Date()

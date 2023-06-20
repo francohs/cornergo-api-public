@@ -1,4 +1,4 @@
-import moment from 'moment'
+import momentTool from '../tools/moment.js'
 import UpdatesModel from '../collections/updates/model.js'
 
 const mapBaseService = Model => {
@@ -17,12 +17,7 @@ const mapBaseService = Model => {
           }
 
           if (date && date.value) {
-            $query[date.field] = {
-              $gte: date.value + 'T03:00:00.000Z',
-              $lte:
-                moment(date.value).add(1, 'day').format('YYYY-MM-DD') +
-                'T02:59:59.999Z'
-            }
+            $query[date.field] = momentTool.getMongoDateQuery(date.value)
           }
 
           if (contains && contains.value) {

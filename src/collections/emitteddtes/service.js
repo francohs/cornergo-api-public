@@ -7,15 +7,14 @@ import CafsService from '../cafs/service.js'
 import SII from '../../tools/sii.js'
 import { mapBaseService } from '../../base/service.js'
 
-async function getPayments(date) {
+async function getPayments(dates) {
   try {
-    const query = {
-      emissionDate: momentTool.getMongoDateQuery(date)
-    }
-
-    const emittedDtes = await EmittedDtes.find(query)
-
-    console.log(query)
+    const emittedDtes = await EmittedDtes.find({
+      emissionDate: {
+        $gte: dates.openDate,
+        $lte: dates.closeDate
+      }
+    })
 
     const payments = {
       Efectivo: {
@@ -227,7 +226,10 @@ export default {
   getPayments,
 
   getSalesByDate: async date => {
-    const totals = await getPayments(date)
+    const totals = await getPayments({
+      openDate: moment(date).startOf('day').toDate(),
+      closeDate: moment(date).endOf('day').toDate()
+    })
 
     const docs = await EmittedDtes.aggregate([
       {

@@ -1,8 +1,11 @@
 import Sentry from '@sentry/node'
 
+import dotenv from 'dotenv'
+dotenv.config()
+
 export default function config(app) {
   Sentry.init({
-    dsn: 'https://96874c5bbfc34d26949c55bca47ce8b4@o4505238933340160.ingest.sentry.io/4505238933340160',
+    dsn: process.env.SENTRY_DSN,
     integrations: [
       new Sentry.Integrations.Http({ tracing: true }),
       new Sentry.Integrations.Express({ app }),

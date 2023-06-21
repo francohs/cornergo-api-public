@@ -24,8 +24,8 @@ export default {
   },
   getMongoDateQuery: date => {
     return {
-      $gte: moment(date).startOf('day').toISOString(),
-      $lte: moment(date).endOf('day').toISOString()
+      $gte: moment(date).startOf('day').toDate(),
+      $lte: moment(date).endOf('day').toDate()
     }
   }
 }

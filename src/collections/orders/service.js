@@ -23,7 +23,7 @@ async function getDoc(providerId) {
 
     const noReceivedDtes = await ReceivedDtes.find({
       providerAlias: provider.alias,
-      emissionDate: { $gte: moment().subtract(1, 'week').toISOString() },
+      emissionDate: { $gte: moment().subtract(1, 'week').toDate() },
       receptionDate: { $exists: false },
       dteType: 33,
       hasXML: true

@@ -29,10 +29,36 @@ export default {
 
   getPriceLabels: async date => {
     try {
-      const priceUpdates = await ProductsUpdates.find({
-        field: 'price',
-        createdAt: momentTool.getMongoDateQuery(date)
-      }).sort({ providers: -1 })
+      // const priceUpdates = await ProductsUpdates.find({
+      //   field: 'price',
+      //   createdAt: momentTool.getMongoDateQuery(date)
+      // }).sort({ providers: -1 })
+
+      const priceUpdates = await ProductsUpdates.aggregate([
+        {
+          $match: {
+            field: 'price',
+            createdAt: momentTool.getMongoDateQuery(date)
+          }
+        },
+        {
+          $sort: { name: 1, _id: -1 }
+        },
+        {
+          $group: {
+            _id: '$name',
+            lastElm: { $first: '$$ROOT' }
+          }
+        },
+        {
+          $replaceRoot: {
+            newRoot: '$lastElm'
+          }
+        },
+        {
+          $sort: { provider: -1 }
+        }
+      ])
 
       // const ids = priceUpdates.reduce((acc, crr) => [...acc, crr.product], [])
       // const products = await Products.find({

@@ -12,7 +12,8 @@ const schema = new Schema(
     expirationDate: Date,
     startRange: Number,
     endRange: Number,
-    currentNumber: Number
+    currentNumber: Number,
+    remainingNumbers: Number
   },
   { timestamps: true }
 )

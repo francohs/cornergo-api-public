@@ -27,6 +27,7 @@ async function incrementNumber() {
   try {
     const caf = await CAFS.findOne().sort({ emissionDate: -1 })
     caf.currentNumber += 1
+    caf.remainingNumbers -= 1
     await caf.save()
   } catch (error) {
     throw error

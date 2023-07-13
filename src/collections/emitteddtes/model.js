@@ -20,8 +20,7 @@ const Item = new Schema({
 const Pay = new Schema({
   payType: String,
   amount: Number,
-  voucher: { type: ObjectId, ref: 'vouchers' },
-  voucherNumber: Number
+  voucher: { type: ObjectId, ref: 'vouchers' }
 })
 
 const schema = new Schema(

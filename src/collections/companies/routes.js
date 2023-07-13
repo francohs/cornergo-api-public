@@ -5,6 +5,6 @@ import AuthMiddleware from '../../middlewares/authentication.js'
 const routes = express.Router()
 
 routes.use(AuthMiddleware)
-routes.get('/:id', Controller.getDoc)
+routes.get('/', Controller.getDoc)
 
 export default routes

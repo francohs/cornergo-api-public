@@ -5,6 +5,7 @@ import AuthMiddleware from '../../middlewares/authentication.js'
 const routes = express.Router()
 
 routes.use(AuthMiddleware)
+routes.get('/current', Controller.currentNumber)
 routes.get('/:id', Controller.getDoc)
 routes.get('/', Controller.getDocs)
 routes.post('/query', Controller.getQueryDocs)

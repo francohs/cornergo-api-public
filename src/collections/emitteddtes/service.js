@@ -1,3 +1,4 @@
+import moment from 'moment'
 import momentTool from '../../tools/moment.js'
 import EmittedDtes from './model.js'
 import Clients from '../clients/model.js'
@@ -217,7 +218,7 @@ export default {
         await CafsService.incrementNumber()
       }
 
-      return true
+      return { number: dte.number }
     } catch (error) {
       throw error
     }

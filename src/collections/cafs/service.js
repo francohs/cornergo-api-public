@@ -23,6 +23,15 @@ async function getTED(firstItem, totalAmount) {
   return { currentNumber: caf.currentNumber, TED }
 }
 
+async function currentNumber() {
+  try {
+    const caf = await CAFS.findOne().sort({ emissionDate: -1 })
+    return caf.currentNumber
+  } catch (error) {
+    throw error
+  }
+}
+
 async function incrementNumber() {
   try {
     const caf = await CAFS.findOne().sort({ emissionDate: -1 })
@@ -37,5 +46,6 @@ async function incrementNumber() {
 export default {
   ...mapBaseService(CAFS),
   getTED,
+  currentNumber,
   incrementNumber
 }

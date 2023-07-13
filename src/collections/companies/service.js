@@ -1,26 +1,9 @@
 import Model from './model.js'
-import { mapBaseService } from '../../base/service.js'
 
 export default {
-  ...mapBaseService(Model),
-
-  getCompany: async () => {
+  getDoc: async () => {
     try {
-      return await Model.findById('5fae93a5378e42182886b016')
-    } catch (error) {
-      throw error
-    }
-  },
-
-  incBsaleOffset: async () => {
-    try {
-      const updatedDoc = await Model.findOneAndUpdate(
-        { _id: '5fae93a5378e42182886b016' },
-        { $inc: { bsaleOffset: 1 } },
-        { new: true }
-      )
-      console.log('Change bsale offset:', updatedDoc.bsaleOffset)
-      return updatedDoc.bsaleOffset
+      return await Model.findOne()
     } catch (error) {
       throw error
     }

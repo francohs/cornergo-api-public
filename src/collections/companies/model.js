@@ -3,6 +3,13 @@ const Schema = mongoose.Schema
 
 const modelName = 'companies'
 
+const IP = new Schema(
+  {
+    ip: String
+  },
+  { timestamps: { updatedAt: false } }
+)
+
 const schema = new Schema(
   {
     rut: String,
@@ -13,8 +20,7 @@ const schema = new Schema(
     commune: String,
     resolutionDate: String,
     resolutionNumber: String,
-    currentDte39: Number,
-    remainingDte39: Number
+    whitelist: [IP]
   },
   { timestamps: true }
 )

@@ -1,11 +1,6 @@
 import Model from './model.js'
+import { mapBaseService } from '../../base/service.js'
 
 export default {
-  getDoc: async () => {
-    try {
-      return await Model.findOne()
-    } catch (error) {
-      throw error
-    }
-  }
+  ...mapBaseService(Model)
 }

@@ -35,6 +35,8 @@ const getDoc = async id => {
       }
     }
 
+    console.log({ receivedDte })
+
     const lastOrder = await OrdersService.getLastOrder(receivedDte.provider._id)
 
     const noReceivedItems = []

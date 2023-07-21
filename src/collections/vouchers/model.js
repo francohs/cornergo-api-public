@@ -22,7 +22,7 @@ const schema = new Schema(
     dte: { type: ObjectId, ref: 'emitteddtes' },
     functionCode: Number,
     commerceCode: Number,
-    terminalId: Number,
+    terminalId: String,
     accountingDate: String,
     accountNumber: String,
     realDate: Number,

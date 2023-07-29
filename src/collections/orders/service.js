@@ -118,6 +118,8 @@ async function getDoc(providerId) {
       { new: true }
     )
 
+    order.forEach(o => console.log(o.name))
+
     return {
       provider,
       order: order.filter(p => !!p.supply)

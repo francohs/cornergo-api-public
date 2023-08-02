@@ -7,7 +7,7 @@ const modelName = 'vouchers'
 const schema = new Schema(
   {
     ticket: Number,
-    authorizationCode: Number,
+    authorizationCode: String,
     dteNumber: Number,
     amount: Number,
     sharesNumber: Number,

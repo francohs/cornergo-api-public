@@ -52,6 +52,8 @@ const schema = new Schema(
     totalSales: { type: Number, default: 0 },
     jumboSlug: { type: String },
     jumboPrice: { type: Number, default: 0 },
+    batName: String,
+    tobacco: { type: Boolean, default: false },
     active: { type: Boolean, default: true }
   },
   { timestamps: true }

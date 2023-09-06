@@ -30,10 +30,12 @@ async function replaceDoc(req, res, next) {
     const replacedDoc = await service.replaceDoc(id, doc)
 
     if (replacedDoc.receptionDate) {
-      req.app.io.emit('receiveDte', {
-        _id: replacedDoc._id,
-        receptionDate: replacedDoc.receptionDate
-      })
+      if (req.app.io) {
+        req.app.io.emit('receiveDte', {
+          _id: replacedDoc._id,
+          receptionDate: replacedDoc.receptionDate
+        })
+      }
     }
 
     res.status(200).send({ doc: replacedDoc })

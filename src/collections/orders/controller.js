@@ -9,7 +9,7 @@ export default {
       const id = req.params.id
       const doc = await service.getDoc(id)
 
-      req.app.io.emit('providerUpdate', doc.provider)
+      if (req.app.io) req.app.io.emit('providerUpdate', doc.provider)
 
       res.status(200).send({ doc })
     } catch (error) {
@@ -23,7 +23,7 @@ export default {
 
       const { newdoc, provider } = await service.createDoc(doc)
 
-      req.app.io.emit('providerUpdate', provider)
+      if (req.app.io) req.app.io.emit('providerUpdate', provider)
 
       res.status(201).send({ doc: newdoc })
     } catch (error) {

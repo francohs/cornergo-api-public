@@ -23,7 +23,6 @@ app.use(express.urlencoded({ extended: false }))
 app.use(helmet({ contentSecurityPolicy: false }))
 app.use('/', routes)
 app.use(errorsMiddleware)
-sentry(app)
 
 database.connect()
 prettyErrors.start()
@@ -56,3 +55,5 @@ io.on('connection', socket => {
 server.listen(PORT, () =>
   console.log(`%s [EXPRESS] [localhost:${PORT}]`, chalk.blue('CONNECTED'))
 )
+
+sentry(app)

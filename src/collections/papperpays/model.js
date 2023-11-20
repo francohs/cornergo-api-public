@@ -12,7 +12,9 @@ const schema = new Schema(
     providerRut: String,
     dtesNumbers: [Number],
     amount: Number,
-    verified: { type: Boolean, default: false }
+    bankAmount: Number,
+    verified: { type: Boolean, default: false },
+    bankVerified: { type: Boolean, default: false }
   },
   { timestamps: true }
 )

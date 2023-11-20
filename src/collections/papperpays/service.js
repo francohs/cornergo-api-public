@@ -83,7 +83,12 @@ async function getDocs(date) {
   }
 }
 
+async function getDocsByMonth(month, year) {
+  console.log({ year, month })
+}
+
 export default {
   ...mapBaseService(PapperPays),
-  getDocs
+  getDocs,
+  getDocsByMonth
 }

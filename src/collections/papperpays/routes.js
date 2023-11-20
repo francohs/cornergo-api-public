@@ -5,6 +5,7 @@ import AuthMiddleware from '../../middlewares/authentication.js'
 const routes = express.Router()
 
 routes.use(AuthMiddleware)
+routes.get('/month/:year/:month', Controller.getDocsByMonth)
 routes.get('/:date', Controller.getDocs)
 routes.post('/query', Controller.getQueryDocs)
 routes.post('/find', Controller.findDoc)

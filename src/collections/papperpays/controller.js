@@ -13,5 +13,16 @@ export default {
     } catch (error) {
       next(error)
     }
+  },
+
+  getDocsByMonth: async (req, res, next) => {
+    try {
+      const { month, year } = req.params
+      const docs = await service.getDocsByMonth(month, year)
+
+      res.status(200).send({ docs })
+    } catch (error) {
+      next(error)
+    }
   }
 }
